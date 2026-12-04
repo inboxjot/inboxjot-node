@@ -11,6 +11,8 @@ export * from './segments';
 export * from './topics';
 export * from './brands';
 export * from './webhooks';
+export * from './inboxes';
+export * from './messages';
 
 export {
   InboxjotConnectionError,
