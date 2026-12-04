@@ -238,6 +238,10 @@ describe('Webhooks', () => {
         case 'email.rejected':
           return event.data.reason;
 
+        case 'email.received':
+          expectTypeOf(event.data).toEqualTypeOf<Schemas['InboundEmailData']>();
+          return event.data.message_id;
+
         case 'contact.created':
           expectTypeOf(event.data).not.toHaveProperty('email_id');
           return event.data.contact_id;

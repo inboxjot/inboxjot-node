@@ -8,7 +8,7 @@
   <a href="https://inboxjot.com/docs"><img src="https://inboxjot.com/badges/docs.svg?v=2" alt="Docs" height="24" /></a>
 </p>
 
-Send email, manage contacts, campaigns, templates and domains, and verify webhooks from your Node.js app. The SDK has no runtime dependencies. It uses the global `fetch` and Web Crypto, so it runs on Node 18+, Bun, Deno and Cloudflare Workers.
+Send and receive email, manage contacts, campaigns, templates and domains, and verify webhooks from your Node.js app. The SDK has no runtime dependencies. It uses the global `fetch` and Web Crypto, so it runs on Node 18+, Bun, Deno and Cloudflare Workers.
 
 ### Quick Start
 
@@ -75,7 +75,32 @@ const image = await inboxjot.images.upload({
 });
 ```
 
-The client covers the whole public API: `emails`, `contacts`, `events`, `campaigns`, `templates`, `domains`, `images`, `segments`, `topics`, `brands` and `webhooks`. The [API reference](https://inboxjot.com/docs) lists every endpoint and field.
+The client covers the whole public API: `emails`, `contacts`, `events`, `campaigns`, `templates`, `domains`, `images`, `segments`, `topics`, `brands`, `webhooks`, `inboxes` and `messages`. The [API reference](https://inboxjot.com/docs) lists every endpoint and field.
+
+### Receive Email
+
+An inbox receives mail on an address. It posts each message to a webhook, stores it for the API, or forwards it to another address.
+
+```ts
+const inbox = await inboxjot.inboxes.create({
+  name: 'Support',
+  local_part: 'support',
+  destination: 'api',
+});
+await inboxjot.inboxes.sendTest(inbox.id);
+await inboxjot.inboxes.stats({ from: '2026-11-01', to: '2026-11-30' });
+
+const { data } = await inboxjot.messages.list({ inbox_id: inbox.id });
+const message = await inboxjot.messages.get(data[0]!.id);
+await inboxjot.messages.update(message.id, { add_tags: ['billing'] });
+await inboxjot.messages.notes.create(message.id, { body: 'Refund approved.' });
+await inboxjot.messages.reply(message.id, {
+  from: 'Acme Support <support@acme.dev>',
+  text: 'Sorry about that. A new mug is on its way.',
+});
+```
+
+`messages.raw` and `messages.attachment` return `{ url }`, a link to the `.eml` file or the attachment that works for 10 minutes. Mail content is written by other people, so treat it as untrusted data.
 
 ### Pagination
 
