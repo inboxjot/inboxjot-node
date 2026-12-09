@@ -6,6 +6,7 @@ export type WebhookEvent = components['schemas']['WebhookPayload'];
 export type WebhookEventType = WebhookEvent['type'];
 export type EmailEventData = components['schemas']['EmailEventData'];
 export type ContactEventData = components['schemas']['ContactEventData'];
+export type InboundEmailData = components['schemas']['InboundEmailData'];
 export type WebhookHeaders =
   | Headers
   | Record<string, string | string[] | undefined>;

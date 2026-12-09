@@ -6,6 +6,8 @@ import { Emails } from './emails';
 import { InboxjotConnectionError, InboxjotError, readError } from './errors';
 import { Events } from './events';
 import { Images } from './images';
+import { Inboxes } from './inboxes';
+import { Messages } from './messages';
 import { Segments } from './segments';
 import { Templates } from './templates';
 import { Topics } from './topics';
@@ -53,6 +55,8 @@ export class Inboxjot {
   readonly topics = new Topics(this);
   readonly brands = new Brands(this);
   readonly webhooks = new Webhooks(this);
+  readonly inboxes = new Inboxes(this);
+  readonly messages = new Messages(this);
 
   constructor(options: InboxjotOptions = {}) {
     const runtime = globalThis as {
@@ -77,7 +81,11 @@ export class Inboxjot {
   async request<T>(
     method: Method,
     path: string,
-    options: RequestOptions & { body?: unknown; query?: Query } = {}
+    options: RequestOptions & {
+      body?: unknown;
+      query?: Query;
+      redirect?: boolean;
+    } = {}
   ): Promise<T> {
     const hasBody = options.body !== undefined;
     const hasIdempotencyKey = options.idempotencyKey !== undefined;
@@ -120,6 +128,7 @@ export class Inboxjot {
         headers,
         body,
         signal: controller.signal,
+        ...(options.redirect && { redirect: 'manual' }),
       };
       const result = await this.fetch(url, init)
         .then(async (response) => ({ response, text: await response.text() }))
@@ -142,6 +151,13 @@ export class Inboxjot {
       const isConnectionError = result instanceof InboxjotConnectionError;
       if (!isConnectionError && result.response.ok) {
         return JSON.parse(result.text) as T;
+      }
+
+      const location = isConnectionError
+        ? null
+        : result.response.headers.get('location');
+      if (options.redirect && location) {
+        return { url: location } as T;
       }
 
       const error = isConnectionError
