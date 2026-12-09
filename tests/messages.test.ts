@@ -19,12 +19,7 @@ function redirect(location: string) {
 
 describe('Messages', () => {
   it('maps each method to its route', async () => {
-    const fetch = mockFetch(
-      ...Array.from({ length: 7 }, () => json({})),
-      redirect('https://files.test/raw'),
-      redirect('https://files.test/att'),
-      ...Array.from({ length: 4 }, () => json({}))
-    );
+    const fetch = mockFetch(...Array.from({ length: 13 }, () => json({})));
     const { messages } = createClient(fetch);
 
     await messages.list({ status: 'held,failed', inbox_id: 'inb_1' });
