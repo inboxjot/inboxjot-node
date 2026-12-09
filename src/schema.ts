@@ -164,6 +164,38 @@ export interface paths {
         patch: operations["update_api_campaign"];
         trace?: never;
     };
+    "/v1/campaigns/{campaign_id}/ab-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_ab_test"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/ab-test/winner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pick_api_winner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/campaigns/{campaign_id}/cancel": {
         parameters: {
             query?: never;
@@ -1336,6 +1368,64 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        AbMode: "split" | "winner";
+        AbReport: {
+            /** @description `split` or `winner`. */
+            mode: components["schemas"]["AbMode"];
+            /**
+             * Format: int32
+             * @description For `winner`: the share of the audience in the test group.
+             */
+            test_percent: number;
+            /**
+             * Format: int32
+             * @description For `winner`: how long the test runs, in minutes.
+             */
+            test_minutes: number;
+            /**
+             * Format: date-time
+             * @description For `winner`: when the test ends and the winner goes to the rest. The test time starts when the whole test group has gone out. `null` until then.
+             */
+            ends_at: string | null;
+            winner: components["schemas"]["Variant"] | null;
+            /** @description Whether the difference in click rate is likely real (a two-proportion test at p < 0.05). When `false`, show "No clear difference". */
+            is_significant: boolean;
+            /** @description Variant A: the campaign subject, preview text and body, and its results. */
+            a: components["schemas"]["VariantReport"];
+            /** @description Variant B: its subject, preview text and body, and its results. */
+            b: components["schemas"]["VariantReport"];
+        };
+        AbTest: {
+            /** @description `split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest. */
+            mode: components["schemas"]["AbMode"];
+            /**
+             * Format: int32
+             * @description For `winner`: the share of the audience in the test group, 10 to 50.
+             */
+            test_percent: number;
+            /**
+             * Format: int32
+             * @description For `winner`: how long the test runs before the winner goes out, in minutes.
+             */
+            test_minutes: number;
+            /** @description Variant B. Variant A is the campaign itself. */
+            b: components["schemas"]["CampaignVariant"];
+        };
+        AbTestInput: {
+            mode?: components["schemas"]["AbMode"] | null;
+            /**
+             * Format: int32
+             * @description For `winner`: the share of the audience in the test group, 10 to 50. Half of it gets A and half gets B. A new test defaults to 20.
+             */
+            test_percent?: number | null;
+            /**
+             * Format: int32
+             * @description For `winner`: how long the test runs before the winner goes out, 60 to 10,080 minutes. A new test defaults to 240.
+             */
+            test_minutes?: number | null;
+            b?: components["schemas"]["VariantInput"] | null;
+        };
         AddSuppressionsBody: {
             /** @description The email addresses to suppress, 1 to 1,000. */
             emails: string[];
@@ -1381,6 +1471,7 @@ export interface components {
             exclude_segment_ids?: string[] | null;
             /** @description The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic. */
             topic_id?: string | null;
+            ab_test?: components["schemas"]["AbTestInput"] | null;
         };
         ApiEmail: {
             /** @description The email id. */
@@ -1440,8 +1531,10 @@ export interface components {
             long_token: string;
             /** @description `active` or `inactive`. An inactive key does not work. */
             status: components["schemas"]["ApiKeyStatus"];
-            /** @description `full` or `sending`. A sending key can only send email. */
+            /** @description `full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow. */
             permission: components["schemas"]["ApiKeyPermission"];
+            /** @description What a `custom` key can do. Empty for every other key. */
+            scopes: components["schemas"]["McpScope"][];
             /** @description The domain the key is limited to. */
             domain_id: string | null;
             /** @description The IP addresses that can use the key. An empty list lets every address use it. */
@@ -1501,8 +1594,10 @@ export interface components {
             last_used_at: string | null;
             /** @description `active` or `inactive`. An inactive key does not work. */
             status: components["schemas"]["ApiKeyStatus"];
-            /** @description `full`, `sending` or `tracking`. A sending key can only send email, and a tracking key can only track events. */
+            /** @description `full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow. */
             permission: components["schemas"]["ApiKeyPermission"];
+            /** @description What a `custom` key can do. Empty for every other key. */
+            scopes: components["schemas"]["McpScope"][];
             /** @description The domain the key is limited to. */
             domain_id: string | null;
             /** @description The IP addresses that can use the key. An empty list lets every address use it. */
@@ -1561,7 +1656,7 @@ export interface components {
             recent_requests: components["schemas"]["RecentApiRequest"][];
         };
         /** @enum {string} */
-        ApiKeyPermission: "full" | "sending" | "tracking";
+        ApiKeyPermission: "full" | "sending" | "tracking" | "custom";
         /** @enum {string} */
         ApiKeyStatus: "active" | "inactive";
         ApiTemplateBody: components["schemas"]["EmailSourceInput"] & {
@@ -2112,7 +2207,7 @@ export interface components {
             next_cursor: string | null;
         };
         /** @enum {string} */
-        CampaignPauseReason: "manual" | "daily_limit" | "warmup" | "sending_paused" | "domain_unverified" | "no_plan" | "plan_limit";
+        CampaignPauseReason: "manual" | "daily_limit" | "gradual" | "bounce_rate" | "complaint_rate" | "sending_paused" | "domain_unverified" | "no_plan" | "plan_limit";
         /** @enum {string} */
         CampaignSort: "sent" | "name";
         /** @enum {string} */
@@ -2137,6 +2232,26 @@ export interface components {
         CampaignTestBody: {
             /** @description 1 to 5 email addresses. */
             to: string[];
+            /** @description `a` sends the campaign itself, and `b` sends Variant B of its A/B test. Defaults to `a`. */
+            variant?: components["schemas"]["Variant"];
+        };
+        CampaignVariant: {
+            /** @description The subject of Variant B. */
+            subject: string;
+            /** @description The preview text of Variant B. */
+            preheader: string;
+            /** @description `visual` when Variant B is editor blocks, or `html` when its HTML is kept as written. */
+            editor: components["schemas"]["EmailEditor"];
+            /** @description The HTML of Variant B: as written for the `html` editor, or rendered from the blocks for the `visual` editor. */
+            html: string | null;
+            /** @description The plain text version of Variant B. */
+            text: string | null;
+            /** @description `custom` when the plain text of an HTML Variant B was written, otherwise `generated`. */
+            text_mode: components["schemas"]["TextMode"];
+            /** @description The editor document of Variant B. Only the dashboard gets it. */
+            content?: {
+                [key: string]: unknown;
+            };
         };
         CanceledEmail: {
             /** @description The email id. */
@@ -2438,8 +2553,10 @@ export interface components {
         CreateKeyBody: {
             /** @description The key name, 1 to 100 characters. */
             name: string;
-            /** @description `full`, `sending` or `tracking`. Defaults to `full`. A tracking key is safe to use in a browser: it can only track events, for the contact in a user token your server signs. List `allowed_events` to limit which ones. */
+            /** @description `full`, `sending`, `tracking` or `custom`. Defaults to `full`. A custom key can do only what its `scopes` allow. A tracking key is safe to use in a browser: it can only track events, for the contact in a user token your server signs. List `allowed_events` to limit which ones. */
             permission?: components["schemas"]["ApiKeyPermission"];
+            /** @description What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because an API key cannot manage API keys. */
+            scopes?: components["schemas"]["McpScope"][];
             /** @description The events a `tracking` key can send, up to 50. Leave it empty to allow any event. */
             allowed_events?: string[];
             /** @description A domain to limit the key to. The key can then send only from this domain. */
@@ -2702,34 +2819,6 @@ export interface components {
         };
         /** @enum {string} */
         DomainStatus: "not_started" | "pending" | "verified" | "failed" | "temporary_failure";
-        DomainWarmup: {
-            /** @description Whether warmup is on. */
-            enabled: boolean;
-            /** @description The date warmup started. */
-            started_on: string | null;
-            /**
-             * Format: int64
-             * @description The day of warmup.
-             */
-            day: number | null;
-            /**
-             * Format: int64
-             * @description The daily limit for today.
-             */
-            limit: number | null;
-            /**
-             * Format: int64
-             * @description The daily limit for tomorrow.
-             */
-            next_limit: number | null;
-            /**
-             * Format: int64
-             * @description Emails sent from the domain today.
-             */
-            sent_today: number;
-            /** @description The date the domain reaches full volume. */
-            full_volume_on: string | null;
-        };
         /** @enum {string} */
         EmailActor: "human" | "apple_mpp" | "scanner" | "unknown";
         EmailBounce: {
@@ -2860,7 +2949,7 @@ export interface components {
             location: string;
         };
         /** @enum {string} */
-        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "limit_exceeded" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
+        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
         EventBody: {
             /** @description Your ID for this event, 1 to 64 letters, numbers, `-` or `_`, such as a UUID. Inboxjot records an ID once for 24 hours, so a retry with the same ID is safe. IDs from a tracking key are checked per user, apart from your server's. */
             id?: string | null;
@@ -2978,6 +3067,31 @@ export interface components {
             completed_at: string | null;
             /** @description A link to download the file. It works for 10 minutes. Only a completed export read by its id has it. */
             download_url: string | null;
+        };
+        /** @enum {string} */
+        GradualGrowth: "fixed" | "1.25x" | "1.5x" | "1.75x" | "2x";
+        GradualSend: {
+            /**
+             * Format: int32
+             * @description Emails on the first day: 25, 50, 100, 250 or 500.
+             */
+            first_day: number;
+            /** @description How the daily volume grows: `fixed`, `1.25x`, `1.5x`, `1.75x` or `2x`. The last day sends the rest of the audience. */
+            growth: components["schemas"]["GradualGrowth"];
+            /**
+             * Format: int32
+             * @description Emails sent before the plan restarted after a pause of 7 days or more.
+             */
+            restart_offset: number;
+        };
+        GradualSendBody: {
+            /**
+             * Format: int32
+             * @description Emails on the first day: 25, 50, 100, 250 or 500.
+             */
+            first_day: number;
+            /** @description How the daily volume grows: `fixed`, `1.25x`, `1.5x`, `1.75x` or `2x`. The last day sends the rest of the audience. */
+            growth: components["schemas"]["GradualGrowth"];
         };
         Image: {
             /** @description The image id. */
@@ -3382,6 +3496,7 @@ export interface components {
         InboundStatusReason: "spam" | "virus" | "too_large" | "too_many_attachments" | "too_large_to_forward" | "forward_loop" | "no_sending_domain" | "send_limit" | "forward_blocked" | "endpoint_removed";
         InboundTagListView: {
             /**
+             * @description Tags on received messages, the most used first.
              * @example [
              *       "billing",
              *       "plan-change"
@@ -3630,8 +3745,10 @@ export interface components {
             last_used_at: string | null;
             /** @description `active` or `inactive`. An inactive key does not work. */
             status: components["schemas"]["ApiKeyStatus"];
-            /** @description `full` or `sending`. A sending key can only send email. */
+            /** @description `full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow. */
             permission: components["schemas"]["ApiKeyPermission"];
+            /** @description What a `custom` key can do. Empty for every other key. */
+            scopes: components["schemas"]["McpScope"][];
             /** @description The domain the key is limited to. */
             domain_id: string | null;
             /** @description The name of the domain the key is limited to. */
@@ -3685,6 +3802,8 @@ export interface components {
         };
         /** @enum {string} */
         Match: "all" | "any";
+        /** @enum {string} */
+        McpScope: "emails:read" | "emails:write" | "inbound:read" | "inbound:write" | "contacts:read" | "contacts:write" | "campaigns:read" | "campaigns:write" | "automations:read" | "automations:write" | "templates:read" | "templates:write" | "domains:read" | "domains:write" | "webhooks:read" | "webhooks:write" | "settings:read" | "settings:write" | "api_keys:read" | "api_keys:write";
         MessageExportFilters: {
             /** @description Export only the messages with one of these comma-separated statuses. */
             status?: string | null;
@@ -3879,11 +3998,15 @@ export interface components {
              * @description When sending finished.
              */
             completed_at: string | null;
-            /**
-             * Format: int64
-             * @description The daily limit of the next warmup step when domain warmup paused the campaign, otherwise `null`.
-             */
-            warmup_next_limit: number | null;
+            /** @description Whether it goes out at `local_send_at` in each contact's own time zone. */
+            send_in_contact_time_zone: boolean;
+            /** @description The local time each contact gets it, without an offset, when it goes out in each contact's time zone. */
+            local_send_at: string | null;
+            /** @description The time zone used for contacts with no time zone, when it goes out in each contact's time zone. */
+            time_zone: string | null;
+            ab_test: components["schemas"]["AbTest"] | null;
+            ab_winner: components["schemas"]["Variant"] | null;
+            gradual: components["schemas"]["GradualSend"] | null;
             /**
              * Format: date-time
              * @description When it was created.
@@ -4027,8 +4150,6 @@ export interface components {
             is_default: boolean;
             /** @description Where the domain receives email. */
             receiving: components["schemas"]["DomainReceiving"];
-            /** @description The warmup of the domain. */
-            warmup: components["schemas"]["DomainWarmup"];
         };
         PublicEndpointDetail: components["schemas"]["PublicWebhookEndpoint"] & {
             /**
@@ -4476,9 +4597,28 @@ export interface components {
         SegmentSort: "created" | "name" | "contacts";
         /** @enum {string} */
         SegmentType: "static" | "dynamic";
+        SendAbTestBody: {
+            mode?: components["schemas"]["AbMode"] | null;
+            /**
+             * Format: int32
+             * @description For `winner`: the share of the audience in the test group, 10 to 50.
+             */
+            test_percent?: number | null;
+            /**
+             * Format: int32
+             * @description For `winner`: how long the test runs before the winner goes out, 60 to 10,080 minutes.
+             */
+            test_minutes?: number | null;
+        };
         SendBody: {
-            /** @description An ISO 8601 time to start sending. */
+            /** @description An ISO 8601 time to start sending. With `send_in_contact_time_zone`, a local time without an offset, such as `2026-10-22T09:00`. */
             scheduled_at?: string | null;
+            /** @description Send at `scheduled_at` in each contact's own time zone. A contact with no time zone gets it at that time in `time_zone`. Sending takes up to 26 hours. */
+            send_in_contact_time_zone?: boolean;
+            /** @description Your time zone, such as `America/New_York`. Required with `send_in_contact_time_zone`. */
+            time_zone?: string | null;
+            gradual?: components["schemas"]["GradualSendBody"] | null;
+            ab_test?: components["schemas"]["SendAbTestBody"] | null;
         };
         SendEmailBody: {
             /** @description Sender on a verified domain, such as `Acme <hello@acme.dev>`, 3 to 320 characters. Required unless the template sets one. */
@@ -4925,6 +5065,48 @@ export interface components {
             first: components["schemas"]["UsedCampaign"] | null;
         };
         /** @enum {string} */
+        Variant: "a" | "b";
+        VariantInput: components["schemas"]["EmailSourceInput"] & {
+            /** @description The subject of Variant B, up to 998 characters, without line breaks. */
+            subject?: string | null;
+            /** @description The preview text of Variant B, up to 500 characters, without line breaks. */
+            preheader?: string | null;
+            /** @description The editor document of Variant B, as the dashboard saves it. Most callers send `html` instead. When you send both, `html` wins. */
+            content?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        VariantReport: components["schemas"]["VariantStats"] & {
+            /** @description The subject of this variant. */
+            subject: string;
+            /** @description The preview text of this variant. */
+            preheader: string;
+            /** @description The HTML of this variant's body, with variables kept as placeholders. `null` before there is content. */
+            html: string | null;
+        };
+        VariantStats: {
+            /**
+             * Format: int64
+             * @description Emails sent.
+             */
+            sent: number;
+            /**
+             * Format: int64
+             * @description Emails delivered.
+             */
+            delivered: number;
+            /**
+             * Format: int64
+             * @description Emails opened by a person. Opens by Apple Mail Privacy Protection and link scanners are left out.
+             */
+            opened: number;
+            /**
+             * Format: int64
+             * @description Emails clicked by a person. Clicks by link scanners are left out.
+             */
+            clicked: number;
+        };
+        /** @enum {string} */
         VersionFilter: "all" | "saved";
         /** @enum {string} */
         WaitDay: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -5109,6 +5291,10 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        WinnerBody: {
+            /** @description The variant to send to the rest of the audience: `a` or `b`. */
+            variant: components["schemas"]["Variant"];
+        };
     };
     responses: never;
     parameters: never;
@@ -5180,6 +5366,7 @@ export interface operations {
                      *           "last_used_at": "2026-10-21T11:42:08.000Z",
                      *           "status": "active",
                      *           "permission": "full",
+                     *           "scopes": [],
                      *           "domain_id": null,
                      *           "domain_name": null,
                      *           "expires_at": null
@@ -5380,6 +5567,7 @@ export interface operations {
                      *       "long_token": "MfKQ9r1GKG3tZ8vQ2pX7aN4b",
                      *       "status": "active",
                      *       "permission": "sending",
+                     *       "scopes": [],
                      *       "domain_id": null,
                      *       "ip_allowlist": [
                      *         "203.0.113.10"
@@ -5643,6 +5831,7 @@ export interface operations {
                      *       "last_used_at": "2026-10-21T11:42:08.000Z",
                      *       "status": "active",
                      *       "permission": "full",
+                     *       "scopes": [],
                      *       "domain_id": null,
                      *       "ip_allowlist": [],
                      *       "expires_at": null,
@@ -7513,7 +7702,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The workspace already has 20 brands, the key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            /** @description The workspace already has every brand its plan includes, the key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -8768,7 +8957,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9076,7 +9270,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9569,7 +9768,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9839,6 +10043,576 @@ export interface operations {
             };
         };
     };
+    get_api_ab_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The campaign id. */
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Returns the A/B test results: sent, human opens and human clicks per variant, and the winner. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "mode": "winner",
+                     *       "test_percent": 20,
+                     *       "test_minutes": 240,
+                     *       "ends_at": "2026-10-22T13:00:00.000Z",
+                     *       "winner": "b",
+                     *       "is_significant": true,
+                     *       "a": {
+                     *         "subject": "What’s new in October",
+                     *         "preheader": "Scheduled sends are here",
+                     *         "html": "<!DOCTYPE html><html>…</html>",
+                     *         "sent": 1204,
+                     *         "delivered": 1198,
+                     *         "opened": 402,
+                     *         "clicked": 31
+                     *       },
+                     *       "b": {
+                     *         "subject": "Scheduled sends are here",
+                     *         "preheader": "Plus three smaller fixes",
+                     *         "html": "<!DOCTYPE html><html>…</html>",
+                     *         "sent": 1210,
+                     *         "delivered": 1203,
+                     *         "opened": 455,
+                     *         "clicked": 58
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AbReport"];
+                };
+            };
+            /** @description A path parameter is invalid. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "validation_error",
+                     *       "status": 400,
+                     *       "message": "length is greater than 100",
+                     *       "errors": [
+                     *         {
+                     *           "message": "length is greater than 100",
+                     *           "location": "campaign_id"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The campaign does not exist in this workspace, or it has no A/B test. */
+            404: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "not_found",
+                     *       "status": 404,
+                     *       "message": "Campaign not found",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    pick_api_winner: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description The campaign id. */
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "variant": "b"
+                 *     }
+                 */
+                "application/json": components["schemas"]["WinnerBody"];
+            };
+        };
+        responses: {
+            /** @description Picked the winner. The test ends and the winner goes to the rest of the audience. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "idempotent-replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "cpg_06d2mfk8r7hm4ps9wb2kd",
+                     *       "name": "October product update",
+                     *       "status": "sending",
+                     *       "from": "Acme <hello@acme.dev>",
+                     *       "reply_to": null,
+                     *       "subject": "What’s new in October",
+                     *       "preheader": "Scheduled sends are here",
+                     *       "editor": "visual",
+                     *       "html": "<!DOCTYPE html><html>…</html>",
+                     *       "text": "Hi Suhasinee, scheduled sends are here…",
+                     *       "text_mode": "generated",
+                     *       "template_id": null,
+                     *       "template": null,
+                     *       "include_segment_ids": [
+                     *         "seg_06d2mfk8r2kd7fq4mx9ab"
+                     *       ],
+                     *       "include_segments": [
+                     *         {
+                     *           "id": "seg_06d2mfk8r2kd7fq4mx9ab",
+                     *           "name": "Customers"
+                     *         }
+                     *       ],
+                     *       "exclude_segment_ids": [],
+                     *       "exclude_segments": [],
+                     *       "topic_id": "top_06d2mfk8r6pn2tc8yw3hd",
+                     *       "topic": {
+                     *         "id": "top_06d2mfk8r6pn2tc8yw3hd",
+                     *         "name": "Product updates"
+                     *       },
+                     *       "audience_count": 1204,
+                     *       "queued_count": 640,
+                     *       "skipped_count": 0,
+                     *       "paused_reason": null,
+                     *       "failure_reason": null,
+                     *       "scheduled_at": null,
+                     *       "started_at": "2026-10-21T09:00:00.000Z",
+                     *       "completed_at": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
+                     *       "created_at": "2026-10-21T09:00:00.000Z",
+                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PublicCampaignDetail"];
+                };
+            };
+            /** @description A field is missing or invalid, or the Idempotency-Key header is not valid. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "validation_error",
+                     *       "status": 400,
+                     *       "message": "The request body is not valid JSON",
+                     *       "errors": [
+                     *         {
+                     *           "message": "The request body is not valid JSON",
+                     *           "location": "body"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The campaign does not exist in this workspace. */
+            404: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "not_found",
+                     *       "status": 404,
+                     *       "message": "Campaign not found",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The campaign has no `winner` test, the test group is still sending, the winner is already picked, or a request with the same Idempotency-Key is still running. */
+            409: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "conflict",
+                     *       "status": 409,
+                     *       "message": "The winner is already picked",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The body is larger than 2 MB. */
+            413: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "payload_too_large",
+                     *       "status": 413,
+                     *       "message": "The request body is too large",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Content-Type header is not application/json. */
+            415: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unsupported_media_type",
+                     *       "status": 415,
+                     *       "message": "The Content-Type must be application/json",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Idempotency-Key was already used with a different request. */
+            422: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotent_request",
+                     *       "status": 422,
+                     *       "message": "This idempotency key was already used with a different request",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     cancel_api_campaign: {
         parameters: {
             query?: never;
@@ -9905,7 +10679,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10188,7 +10967,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": "2026-10-21T09:00:00.000Z",
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10471,7 +11255,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": "2026-10-21T09:00:00.000Z",
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10763,7 +11552,12 @@ export interface operations {
                      *       "scheduled_at": "2026-10-22T09:00:00.000Z",
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -11052,7 +11846,8 @@ export interface operations {
                  * @example {
                  *       "to": [
                  *         "suhasinee@example.com"
-                 *       ]
+                 *       ],
+                 *       "variant": "b"
                  *     }
                  */
                 "application/json": components["schemas"]["CampaignTestBody"];
@@ -11158,7 +11953,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The campaign does not exist in this workspace. */
+            /** @description The campaign does not exist in this workspace, or `variant` is `b` and it has no Variant B. */
             404: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -11346,6 +12141,8 @@ export interface operations {
     list_api_campaign_versions: {
         parameters: {
             query?: {
+                /** @description `a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`. */
+                variant?: components["schemas"]["Variant"];
                 /** @description `all` or `saved`. Defaults to `all`. */
                 filter?: components["schemas"]["VersionFilter"];
                 /** @description How many items to return, from 1 to 100. Defaults to 50. */
@@ -11574,7 +12371,10 @@ export interface operations {
     };
     save_api_campaign_version: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description `a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`. */
+                variant?: components["schemas"]["Variant"];
+            };
             header?: {
                 /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
                 "Idempotency-Key"?: string;
@@ -11890,7 +12690,10 @@ export interface operations {
     };
     get_api_campaign_version: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description `a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`. */
+                variant?: components["schemas"]["Variant"];
+            };
             header?: never;
             path: {
                 /** @description The campaign id. */
@@ -12109,7 +12912,10 @@ export interface operations {
     };
     name_api_campaign_version: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description `a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`. */
+                variant?: components["schemas"]["Variant"];
+            };
             header?: {
                 /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
                 "Idempotency-Key"?: string;
@@ -12427,7 +13233,10 @@ export interface operations {
     };
     restore_api_campaign_version: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description `a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`. */
+                variant?: components["schemas"]["Variant"];
+            };
             header?: {
                 /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
                 "Idempotency-Key"?: string;
@@ -12493,7 +13302,12 @@ export interface operations {
                      *       "scheduled_at": null,
                      *       "started_at": null,
                      *       "completed_at": null,
-                     *       "warmup_next_limit": null,
+                     *       "send_in_contact_time_zone": false,
+                     *       "local_send_at": null,
+                     *       "time_zone": null,
+                     *       "ab_test": null,
+                     *       "ab_winner": null,
+                     *       "gradual": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -16044,15 +16858,6 @@ export interface operations {
                      *         "host": "inbound.acme.dev",
                      *         "mx": "inbound-smtp.us-east-1.amazonaws.com",
                      *         "shared_address": null
-                     *       },
-                     *       "warmup": {
-                     *         "enabled": false,
-                     *         "started_on": null,
-                     *         "day": null,
-                     *         "limit": null,
-                     *         "next_limit": null,
-                     *         "sent_today": 0,
-                     *         "full_volume_on": null
                      *       }
                      *     }
                      */
@@ -16374,15 +17179,6 @@ export interface operations {
                      *         "host": "inbound.acme.dev",
                      *         "mx": "inbound-smtp.us-east-1.amazonaws.com",
                      *         "shared_address": null
-                     *       },
-                     *       "warmup": {
-                     *         "enabled": false,
-                     *         "started_on": null,
-                     *         "day": null,
-                     *         "limit": null,
-                     *         "next_limit": null,
-                     *         "sent_today": 0,
-                     *         "full_volume_on": null
                      *       }
                      *     }
                      */
@@ -16880,15 +17676,6 @@ export interface operations {
                      *         "host": "inbound.acme.dev",
                      *         "mx": "inbound-smtp.us-east-1.amazonaws.com",
                      *         "shared_address": null
-                     *       },
-                     *       "warmup": {
-                     *         "enabled": false,
-                     *         "started_on": null,
-                     *         "day": null,
-                     *         "limit": null,
-                     *         "next_limit": null,
-                     *         "sent_today": 0,
-                     *         "full_volume_on": null
                      *       }
                      *     }
                      */
@@ -24585,6 +25372,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "name": "validation_error",
+                     *       "status": 400,
+                     *       "message": "length is greater than 64",
+                     *       "errors": [
+                     *         {
+                     *           "message": "length is greater than 64",
+                     *           "location": "search"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };

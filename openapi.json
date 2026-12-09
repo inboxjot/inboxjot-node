@@ -80,6 +80,7 @@
                       "last_used_at": "2026-10-21T11:42:08.000Z",
                       "status": "active",
                       "permission": "full",
+                      "scopes": [],
                       "domain_id": null,
                       "domain_name": null,
                       "expires_at": null
@@ -377,6 +378,7 @@
                   "long_token": "MfKQ9r1GKG3tZ8vQ2pX7aN4b",
                   "status": "active",
                   "permission": "sending",
+                  "scopes": [],
                   "domain_id": null,
                   "ip_allowlist": [
                     "203.0.113.10"
@@ -784,6 +786,7 @@
                   "last_used_at": "2026-10-21T11:42:08.000Z",
                   "status": "active",
                   "permission": "full",
+                  "scopes": [],
                   "domain_id": null,
                   "ip_allowlist": [],
                   "expires_at": null,
@@ -3679,7 +3682,7 @@
             }
           },
           "403": {
-            "description": "The workspace already has 20 brands, the key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "description": "The workspace already has every brand its plan includes, the key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5644,7 +5647,12 @@
                   "scheduled_at": null,
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6112,7 +6120,12 @@
                   "scheduled_at": null,
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6884,7 +6897,12 @@
                   "scheduled_at": null,
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -7327,6 +7345,878 @@
         ]
       }
     },
+    "/v1/campaigns/{campaign_id}/ab-test": {
+      "get": {
+        "operationId": "get_api_ab_test",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "description": "The campaign id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the A/B test results: sent, human opens and human clicks per variant, and the winner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbReport"
+                },
+                "example": {
+                  "mode": "winner",
+                  "test_percent": 20,
+                  "test_minutes": 240,
+                  "ends_at": "2026-10-22T13:00:00.000Z",
+                  "winner": "b",
+                  "is_significant": true,
+                  "a": {
+                    "subject": "What’s new in October",
+                    "preheader": "Scheduled sends are here",
+                    "html": "<!DOCTYPE html><html>…</html>",
+                    "sent": 1204,
+                    "delivered": 1198,
+                    "opened": 402,
+                    "clicked": 31
+                  },
+                  "b": {
+                    "subject": "Scheduled sends are here",
+                    "preheader": "Plus three smaller fixes",
+                    "html": "<!DOCTYPE html><html>…</html>",
+                    "sent": 1210,
+                    "delivered": 1203,
+                    "opened": 455,
+                    "clicked": 58
+                  }
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            }
+          },
+          "400": {
+            "description": "A path parameter is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "status": 400,
+                  "message": "length is greater than 100",
+                  "errors": [
+                    {
+                      "message": "length is greater than 100",
+                      "location": "campaign_id"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unauthorized",
+                  "status": 401,
+                  "message": "Unauthorized",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "forbidden",
+                  "status": 403,
+                  "message": "This key cannot be used from 203.0.113.7",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "404": {
+            "description": "The campaign does not exist in this workspace, or it has no A/B test.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "not_found",
+                  "status": 404,
+                  "message": "Campaign not found",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this key. Wait for the seconds in the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "status": 429,
+                  "message": "Too many attempts. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unknown_error",
+                  "status": 500,
+                  "message": "Something went wrong. Please try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_key": [
+              "full",
+              "workspace"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/campaigns/{campaign_id}/ab-test/winner": {
+      "post": {
+        "operationId": "pick_api_winner",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "description": "The campaign id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WinnerBody"
+              },
+              "example": {
+                "variant": "b"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Picked the winner. The test ends and the winner goes to the rest of the audience.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaignDetail"
+                },
+                "example": {
+                  "id": "cpg_06d2mfk8r7hm4ps9wb2kd",
+                  "name": "October product update",
+                  "status": "sending",
+                  "from": "Acme <hello@acme.dev>",
+                  "reply_to": null,
+                  "subject": "What’s new in October",
+                  "preheader": "Scheduled sends are here",
+                  "editor": "visual",
+                  "html": "<!DOCTYPE html><html>…</html>",
+                  "text": "Hi Suhasinee, scheduled sends are here…",
+                  "text_mode": "generated",
+                  "template_id": null,
+                  "template": null,
+                  "include_segment_ids": [
+                    "seg_06d2mfk8r2kd7fq4mx9ab"
+                  ],
+                  "include_segments": [
+                    {
+                      "id": "seg_06d2mfk8r2kd7fq4mx9ab",
+                      "name": "Customers"
+                    }
+                  ],
+                  "exclude_segment_ids": [],
+                  "exclude_segments": [],
+                  "topic_id": "top_06d2mfk8r6pn2tc8yw3hd",
+                  "topic": {
+                    "id": "top_06d2mfk8r6pn2tc8yw3hd",
+                    "name": "Product updates"
+                  },
+                  "audience_count": 1204,
+                  "queued_count": 640,
+                  "skipped_count": 0,
+                  "paused_reason": null,
+                  "failure_reason": null,
+                  "scheduled_at": null,
+                  "started_at": "2026-10-21T09:00:00.000Z",
+                  "completed_at": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
+                  "created_at": "2026-10-21T09:00:00.000Z",
+                  "updated_at": "2026-10-21T09:00:00.000Z"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or invalid, or the Idempotency-Key header is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "status": 400,
+                  "message": "The request body is not valid JSON",
+                  "errors": [
+                    {
+                      "message": "The request body is not valid JSON",
+                      "location": "body"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unauthorized",
+                  "status": 401,
+                  "message": "Unauthorized",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "forbidden",
+                  "status": 403,
+                  "message": "This key cannot be used from 203.0.113.7",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "404": {
+            "description": "The campaign does not exist in this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "not_found",
+                  "status": 404,
+                  "message": "Campaign not found",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "409": {
+            "description": "The campaign has no `winner` test, the test group is still sending, the winner is already picked, or a request with the same Idempotency-Key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "conflict",
+                  "status": 409,
+                  "message": "The winner is already picked",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 2 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "payload_too_large",
+                  "status": 413,
+                  "message": "The request body is too large",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "415": {
+            "description": "The Content-Type header is not application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unsupported_media_type",
+                  "status": 415,
+                  "message": "The Content-Type must be application/json",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "invalid_idempotent_request",
+                  "status": 422,
+                  "message": "This idempotency key was already used with a different request",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this key. Wait for the seconds in the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "status": 429,
+                  "message": "Too many attempts. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unknown_error",
+                  "status": 500,
+                  "message": "Something went wrong. Please try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_key": [
+              "full",
+              "workspace"
+            ]
+          }
+        ]
+      }
+    },
     "/v1/campaigns/{campaign_id}/cancel": {
       "post": {
         "operationId": "cancel_api_campaign",
@@ -7400,7 +8290,12 @@
                   "scheduled_at": null,
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -7837,7 +8732,12 @@
                   "scheduled_at": null,
                   "started_at": "2026-10-21T09:00:00.000Z",
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8274,7 +9174,12 @@
                   "scheduled_at": null,
                   "started_at": "2026-10-21T09:00:00.000Z",
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8730,7 +9635,12 @@
                   "scheduled_at": "2026-10-22T09:00:00.000Z",
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -9209,7 +10119,8 @@
               "example": {
                 "to": [
                   "suhasinee@example.com"
-                ]
+                ],
+                "variant": "b"
               }
             }
           },
@@ -9368,7 +10279,7 @@
             }
           },
           "404": {
-            "description": "The campaign does not exist in this workspace.",
+            "description": "The campaign does not exist in this workspace, or `variant` is `b` and it has no Variant B.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9671,6 +10582,15 @@
       "get": {
         "operationId": "list_api_campaign_versions",
         "parameters": [
+          {
+            "name": "variant",
+            "in": "query",
+            "description": "`a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
           {
             "name": "campaign_id",
             "in": "path",
@@ -10043,6 +10963,15 @@
       "post": {
         "operationId": "save_api_campaign_version",
         "parameters": [
+          {
+            "name": "variant",
+            "in": "query",
+            "description": "`a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
           {
             "name": "campaign_id",
             "in": "path",
@@ -10544,6 +11473,15 @@
         "operationId": "get_api_campaign_version",
         "parameters": [
           {
+            "name": "variant",
+            "in": "query",
+            "description": "`a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
+          {
             "name": "campaign_id",
             "in": "path",
             "description": "The campaign id.",
@@ -10887,6 +11825,15 @@
       "patch": {
         "operationId": "name_api_campaign_version",
         "parameters": [
+          {
+            "name": "variant",
+            "in": "query",
+            "description": "`a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
           {
             "name": "campaign_id",
             "in": "path",
@@ -11399,6 +12346,15 @@
         "operationId": "restore_api_campaign_version",
         "parameters": [
           {
+            "name": "variant",
+            "in": "query",
+            "description": "`a` for the campaign itself, or `b` for Variant B of its A/B test. Defaults to `a`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
+          {
             "name": "campaign_id",
             "in": "path",
             "description": "The campaign id.",
@@ -11478,7 +12434,12 @@
                   "scheduled_at": null,
                   "started_at": null,
                   "completed_at": null,
-                  "warmup_next_limit": null,
+                  "send_in_contact_time_zone": false,
+                  "local_send_at": null,
+                  "time_zone": null,
+                  "ab_test": null,
+                  "ab_winner": null,
+                  "gradual": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -17001,15 +17962,6 @@
                     "host": "inbound.acme.dev",
                     "mx": "inbound-smtp.us-east-1.amazonaws.com",
                     "shared_address": null
-                  },
-                  "warmup": {
-                    "enabled": false,
-                    "started_on": null,
-                    "day": null,
-                    "limit": null,
-                    "next_limit": null,
-                    "sent_today": 0,
-                    "full_volume_on": null
                   }
                 }
               }
@@ -17491,15 +18443,6 @@
                     "host": "inbound.acme.dev",
                     "mx": "inbound-smtp.us-east-1.amazonaws.com",
                     "shared_address": null
-                  },
-                  "warmup": {
-                    "enabled": false,
-                    "started_on": null,
-                    "day": null,
-                    "limit": null,
-                    "next_limit": null,
-                    "sent_today": 0,
-                    "full_volume_on": null
                   }
                 }
               }
@@ -18274,15 +19217,6 @@
                     "host": "inbound.acme.dev",
                     "mx": "inbound-smtp.us-east-1.amazonaws.com",
                     "shared_address": null
-                  },
-                  "warmup": {
-                    "enabled": false,
-                    "started_on": null,
-                    "day": null,
-                    "limit": null,
-                    "next_limit": null,
-                    "sent_today": 0,
-                    "full_volume_on": null
                   }
                 }
               }
@@ -30476,6 +31410,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "status": 400,
+                  "message": "length is greater than 64",
+                  "errors": [
+                    {
+                      "message": "length is greater than 64",
+                      "location": "search"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
               }
             },
@@ -51670,6 +52616,157 @@
   },
   "components": {
     "schemas": {
+      "AbMode": {
+        "type": "string",
+        "enum": [
+          "split",
+          "winner"
+        ]
+      },
+      "AbReport": {
+        "type": "object",
+        "required": [
+          "mode",
+          "test_percent",
+          "test_minutes",
+          "is_significant",
+          "a",
+          "b",
+          "ends_at",
+          "winner"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/AbMode",
+            "description": "`split` or `winner`."
+          },
+          "test_percent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "For `winner`: the share of the audience in the test group.",
+            "minimum": 0
+          },
+          "test_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "For `winner`: how long the test runs, in minutes.",
+            "minimum": 0
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "For `winner`: when the test ends and the winner goes to the rest. The test time starts when the whole test group has gone out. `null` until then."
+          },
+          "winner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Variant",
+                "description": "The variant with more human clicks: the picked winner for `winner`, or the leader once a `split` campaign has sent. `null` until then.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "is_significant": {
+            "type": "boolean",
+            "description": "Whether the difference in click rate is likely real (a two-proportion test at p < 0.05). When `false`, show \"No clear difference\"."
+          },
+          "a": {
+            "$ref": "#/components/schemas/VariantReport",
+            "description": "Variant A: the campaign subject, preview text and body, and its results."
+          },
+          "b": {
+            "$ref": "#/components/schemas/VariantReport",
+            "description": "Variant B: its subject, preview text and body, and its results."
+          }
+        }
+      },
+      "AbTest": {
+        "type": "object",
+        "required": [
+          "mode",
+          "test_percent",
+          "test_minutes",
+          "b"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/AbMode",
+            "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest."
+          },
+          "test_percent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "For `winner`: the share of the audience in the test group, 10 to 50.",
+            "minimum": 0
+          },
+          "test_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "For `winner`: how long the test runs before the winner goes out, in minutes.",
+            "minimum": 0
+          },
+          "b": {
+            "$ref": "#/components/schemas/CampaignVariant",
+            "description": "Variant B. Variant A is the campaign itself."
+          }
+        }
+      },
+      "AbTestInput": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbMode",
+                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest. A new test defaults to `winner`.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "test_percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For `winner`: the share of the audience in the test group, 10 to 50. Half of it gets A and half gets B. A new test defaults to 20.",
+            "minimum": 0
+          },
+          "test_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For `winner`: how long the test runs before the winner goes out, 60 to 10,080 minutes. A new test defaults to 240.",
+            "minimum": 0
+          },
+          "b": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VariantInput",
+                "description": "Changes to Variant B. A new Variant B starts as a copy of the campaign subject, preview text and body.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          }
+        }
+      },
       "AddSuppressionsBody": {
         "type": "object",
         "required": [
@@ -51839,6 +52936,19 @@
                   "null"
                 ],
                 "description": "The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic."
+              },
+              "ab_test": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AbTestInput",
+                    "description": "An A/B test against Variant B, which has its own subject, preview text and body. Sending an object adds Variant B as a copy of the campaign when there is none, then applies the changes. Send `null` to remove Variant B and the test.",
+                    "properties": null
+                  },
+                  {
+                    "type": "null",
+                    "properties": null
+                  }
+                ]
               }
             }
           }
@@ -51961,6 +53071,7 @@
           "long_token",
           "status",
           "permission",
+          "scopes",
           "ip_allowlist",
           "allowed_events",
           "created_at",
@@ -52008,7 +53119,14 @@
           },
           "permission": {
             "$ref": "#/components/schemas/ApiKeyPermission",
-            "description": "`full` or `sending`. A sending key can only send email."
+            "description": "`full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpScope"
+            },
+            "description": "What a `custom` key can do. Empty for every other key."
           },
           "domain_id": {
             "type": [
@@ -52098,6 +53216,7 @@
           "created_at",
           "status",
           "permission",
+          "scopes",
           "ip_allowlist",
           "allowed_events",
           "sent_last_30_days",
@@ -52152,7 +53271,14 @@
           },
           "permission": {
             "$ref": "#/components/schemas/ApiKeyPermission",
-            "description": "`full`, `sending` or `tracking`. A sending key can only send email, and a tracking key can only track events."
+            "description": "`full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpScope"
+            },
+            "description": "What a `custom` key can do. Empty for every other key."
           },
           "domain_id": {
             "type": [
@@ -52269,7 +53395,8 @@
         "enum": [
           "full",
           "sending",
-          "tracking"
+          "tracking",
+          "custom"
         ]
       },
       "ApiKeyStatus": {
@@ -53728,7 +54855,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CampaignPauseReason",
-                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `warmup`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
+                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
                 "properties": null
               },
               {
@@ -53822,7 +54949,9 @@
         "enum": [
           "manual",
           "daily_limit",
-          "warmup",
+          "gradual",
+          "bounce_rate",
+          "complaint_rate",
           "sending_paused",
           "domain_unverified",
           "no_plan",
@@ -53888,6 +55017,61 @@
               "type": "string"
             },
             "description": "1 to 5 email addresses."
+          },
+          "variant": {
+            "$ref": "#/components/schemas/Variant",
+            "description": "`a` sends the campaign itself, and `b` sends Variant B of its A/B test. Defaults to `a`."
+          }
+        }
+      },
+      "CampaignVariant": {
+        "type": "object",
+        "required": [
+          "subject",
+          "preheader",
+          "editor",
+          "text_mode",
+          "html",
+          "text"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "The subject of Variant B."
+          },
+          "preheader": {
+            "type": "string",
+            "description": "The preview text of Variant B."
+          },
+          "editor": {
+            "$ref": "#/components/schemas/EmailEditor",
+            "description": "`visual` when Variant B is editor blocks, or `html` when its HTML is kept as written."
+          },
+          "html": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The HTML of Variant B: as written for the `html` editor, or rendered from the blocks for the `visual` editor."
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The plain text version of Variant B."
+          },
+          "text_mode": {
+            "$ref": "#/components/schemas/TextMode",
+            "description": "`custom` when the plain text of an HTML Variant B was written, otherwise `generated`."
+          },
+          "content": {
+            "type": "object",
+            "description": "The editor document of Variant B. Only the dashboard gets it.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           }
         }
       },
@@ -54819,7 +56003,14 @@
           },
           "permission": {
             "$ref": "#/components/schemas/ApiKeyPermission",
-            "description": "`full`, `sending` or `tracking`. Defaults to `full`. A tracking key is safe to use in a browser: it can only track events, for the contact in a user token your server signs. List `allowed_events` to limit which ones."
+            "description": "`full`, `sending`, `tracking` or `custom`. Defaults to `full`. A custom key can do only what its `scopes` allow. A tracking key is safe to use in a browser: it can only track events, for the contact in a user token your server signs. List `allowed_events` to limit which ones."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpScope"
+            },
+            "description": "What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because an API key cannot manage API keys."
           },
           "allowed_events": {
             "type": "array",
@@ -55577,67 +56768,6 @@
           "temporary_failure"
         ]
       },
-      "DomainWarmup": {
-        "type": "object",
-        "required": [
-          "enabled",
-          "sent_today",
-          "started_on",
-          "day",
-          "limit",
-          "next_limit",
-          "full_volume_on"
-        ],
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether warmup is on."
-          },
-          "started_on": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The date warmup started."
-          },
-          "day": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64",
-            "description": "The day of warmup."
-          },
-          "limit": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64",
-            "description": "The daily limit for today."
-          },
-          "next_limit": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64",
-            "description": "The daily limit for tomorrow."
-          },
-          "sent_today": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Emails sent from the domain today."
-          },
-          "full_volume_on": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The date the domain reaches full volume."
-          }
-        }
-      },
       "EmailActor": {
         "type": "string",
         "enum": [
@@ -56181,6 +57311,7 @@
           "rate_limit_exceeded",
           "conflict",
           "limit_exceeded",
+          "test_mode",
           "reauthentication_required",
           "support_session_ended",
           "invalid_idempotency_key",
@@ -56493,6 +57624,58 @@
               "null"
             ],
             "description": "A link to download the file. It works for 10 minutes. Only a completed export read by its id has it."
+          }
+        }
+      },
+      "GradualGrowth": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "1.25x",
+          "1.5x",
+          "1.75x",
+          "2x"
+        ]
+      },
+      "GradualSend": {
+        "type": "object",
+        "required": [
+          "first_day",
+          "growth",
+          "restart_offset"
+        ],
+        "properties": {
+          "first_day": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Emails on the first day: 25, 50, 100, 250 or 500."
+          },
+          "growth": {
+            "$ref": "#/components/schemas/GradualGrowth",
+            "description": "How the daily volume grows: `fixed`, `1.25x`, `1.5x`, `1.75x` or `2x`. The last day sends the rest of the audience."
+          },
+          "restart_offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Emails sent before the plan restarted after a pause of 7 days or more."
+          }
+        }
+      },
+      "GradualSendBody": {
+        "type": "object",
+        "required": [
+          "first_day",
+          "growth"
+        ],
+        "properties": {
+          "first_day": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Emails on the first day: 25, 50, 100, 250 or 500."
+          },
+          "growth": {
+            "$ref": "#/components/schemas/GradualGrowth",
+            "description": "How the daily volume grows: `fixed`, `1.25x`, `1.5x`, `1.75x` or `2x`. The last day sends the rest of the audience."
           }
         }
       },
@@ -57769,6 +58952,7 @@
             "items": {
               "type": "string"
             },
+            "description": "Tags on received messages, the most used first.",
             "example": [
               "billing",
               "plan-change"
@@ -58406,6 +59590,7 @@
           "created_at",
           "status",
           "permission",
+          "scopes",
           "last_used_at",
           "domain_id",
           "domain_name",
@@ -58447,7 +59632,14 @@
           },
           "permission": {
             "$ref": "#/components/schemas/ApiKeyPermission",
-            "description": "`full` or `sending`. A sending key can only send email."
+            "description": "`full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpScope"
+            },
+            "description": "What a `custom` key can do. Empty for every other key."
           },
           "domain_id": {
             "type": [
@@ -58606,6 +59798,31 @@
         "enum": [
           "all",
           "any"
+        ]
+      },
+      "McpScope": {
+        "type": "string",
+        "enum": [
+          "emails:read",
+          "emails:write",
+          "inbound:read",
+          "inbound:write",
+          "contacts:read",
+          "contacts:write",
+          "campaigns:read",
+          "campaigns:write",
+          "automations:read",
+          "automations:write",
+          "templates:read",
+          "templates:write",
+          "domains:read",
+          "domains:write",
+          "webhooks:read",
+          "webhooks:write",
+          "settings:read",
+          "settings:write",
+          "api_keys:read",
+          "api_keys:write"
         ]
       },
       "MessageExportFilters": {
@@ -59005,6 +60222,7 @@
           "topic_id",
           "queued_count",
           "skipped_count",
+          "send_in_contact_time_zone",
           "created_at",
           "updated_at",
           "reply_to",
@@ -59019,7 +60237,11 @@
           "scheduled_at",
           "started_at",
           "completed_at",
-          "warmup_next_limit"
+          "local_send_at",
+          "time_zone",
+          "ab_test",
+          "ab_winner",
+          "gradual"
         ],
         "properties": {
           "id": {
@@ -59162,7 +60384,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CampaignPauseReason",
-                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `warmup`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
+                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
                 "properties": null
               },
               {
@@ -59202,13 +60424,62 @@
             "format": "date-time",
             "description": "When sending finished."
           },
-          "warmup_next_limit": {
+          "send_in_contact_time_zone": {
+            "type": "boolean",
+            "description": "Whether it goes out at `local_send_at` in each contact's own time zone."
+          },
+          "local_send_at": {
             "type": [
-              "integer",
+              "string",
               "null"
             ],
-            "format": "int64",
-            "description": "The daily limit of the next warmup step when domain warmup paused the campaign, otherwise `null`."
+            "description": "The local time each contact gets it, without an offset, when it goes out in each contact's time zone."
+          },
+          "time_zone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The time zone used for contacts with no time zone, when it goes out in each contact's time zone."
+          },
+          "ab_test": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbTest",
+                "description": "The A/B test against Variant B, or `null` when the campaign has no Variant B.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "ab_winner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Variant",
+                "description": "The picked winner of a `winner` A/B test, or `null`.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "gradual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GradualSend",
+                "description": "How the campaign spreads its audience over several days, or `null` when it sends to everyone at once.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
           },
           "created_at": {
             "type": "string",
@@ -59549,8 +60820,7 @@
               "sent_last_30_days",
               "bounced_last_30_days",
               "is_default",
-              "receiving",
-              "warmup"
+              "receiving"
             ],
             "properties": {
               "sent_last_30_days": {
@@ -59572,10 +60842,6 @@
               "receiving": {
                 "$ref": "#/components/schemas/DomainReceiving",
                 "description": "Where the domain receives email."
-              },
-              "warmup": {
-                "$ref": "#/components/schemas/DomainWarmup",
-                "description": "The warmup of the domain."
               }
             }
           }
@@ -60805,6 +62071,42 @@
           "dynamic"
         ]
       },
+      "SendAbTestBody": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AbMode",
+                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "test_percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For `winner`: the share of the audience in the test group, 10 to 50.",
+            "minimum": 0
+          },
+          "test_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For `winner`: how long the test runs before the winner goes out, 60 to 10,080 minutes.",
+            "minimum": 0
+          }
+        }
+      },
       "SendBody": {
         "type": "object",
         "properties": {
@@ -60813,7 +62115,44 @@
               "string",
               "null"
             ],
-            "description": "An ISO 8601 time to start sending."
+            "description": "An ISO 8601 time to start sending. With `send_in_contact_time_zone`, a local time without an offset, such as `2026-10-22T09:00`."
+          },
+          "send_in_contact_time_zone": {
+            "type": "boolean",
+            "description": "Send at `scheduled_at` in each contact's own time zone. A contact with no time zone gets it at that time in `time_zone`. Sending takes up to 26 hours."
+          },
+          "time_zone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your time zone, such as `America/New_York`. Required with `send_in_contact_time_zone`."
+          },
+          "gradual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GradualSendBody",
+                "description": "Send to more of the audience each day, starting at `scheduled_at` or now. Each day starts at the same time as the first.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "ab_test": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendAbTestBody",
+                "description": "Change the A/B test settings in the same call, for a campaign with Variant B. A send in each contact's time zone or a gradual send allows only `split`.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
           }
         }
       },
@@ -62044,6 +63383,117 @@
           }
         }
       },
+      "Variant": {
+        "type": "string",
+        "enum": [
+          "a",
+          "b"
+        ]
+      },
+      "VariantInput": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EmailSourceInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The subject of Variant B, up to 998 characters, without line breaks."
+              },
+              "preheader": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The preview text of Variant B, up to 500 characters, without line breaks."
+              },
+              "content": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The editor document of Variant B, as the dashboard saves it. Most callers send `html` instead. When you send both, `html` wins.",
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "VariantReport": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VariantStats"
+          },
+          {
+            "type": "object",
+            "required": [
+              "subject",
+              "preheader",
+              "html"
+            ],
+            "properties": {
+              "subject": {
+                "type": "string",
+                "description": "The subject of this variant."
+              },
+              "preheader": {
+                "type": "string",
+                "description": "The preview text of this variant."
+              },
+              "html": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The HTML of this variant's body, with variables kept as placeholders. `null` before there is content."
+              }
+            }
+          }
+        ]
+      },
+      "VariantStats": {
+        "type": "object",
+        "required": [
+          "sent",
+          "delivered",
+          "opened",
+          "clicked"
+        ],
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails sent.",
+            "minimum": 0
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails delivered.",
+            "minimum": 0
+          },
+          "opened": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails opened by a person. Opens by Apple Mail Privacy Protection and link scanners are left out.",
+            "minimum": 0
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Emails clicked by a person. Clicks by link scanners are left out.",
+            "minimum": 0
+          }
+        }
+      },
       "VersionFilter": {
         "type": "string",
         "enum": [
@@ -62574,6 +64024,18 @@
             }
           }
         ]
+      },
+      "WinnerBody": {
+        "type": "object",
+        "required": [
+          "variant"
+        ],
+        "properties": {
+          "variant": {
+            "$ref": "#/components/schemas/Variant",
+            "description": "The variant to send to the rest of the audience: `a` or `b`."
+          }
+        }
       }
     },
     "headers": {
