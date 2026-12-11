@@ -55061,6 +55061,48 @@
           "plan_limit"
         ]
       },
+      "CampaignSentData": {
+        "type": "object",
+        "required": [
+          "campaign_id",
+          "name",
+          "topic_id",
+          "queued_count",
+          "skipped_count",
+          "completed_at",
+          "started_at"
+        ],
+        "properties": {
+          "campaign_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "topic_id": {
+            "type": "string"
+          },
+          "queued_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "CampaignSort": {
         "type": "string",
         "enum": [
@@ -55259,6 +55301,41 @@
           }
         }
       },
+      "ConsentCauseData": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/ConsentSource"
+          },
+          "email_id": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailTag"
+            }
+          }
+        }
+      },
+      "ConsentSource": {
+        "type": "string",
+        "enum": [
+          "one_click",
+          "preferences",
+          "complaint",
+          "form",
+          "confirmation",
+          "dashboard",
+          "api",
+          "mcp",
+          "import",
+          "automation"
+        ]
+      },
       "ContactBrand": {
         "type": "object",
         "required": [
@@ -55312,6 +55389,27 @@
             ]
           }
         }
+      },
+      "ContactBrandData": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContactRefData"
+          },
+          {
+            "$ref": "#/components/schemas/ConsentCauseData"
+          },
+          {
+            "type": "object",
+            "required": [
+              "brand_id"
+            ],
+            "properties": {
+              "brand_id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
       },
       "ContactBrandStatus": {
         "type": "string",
@@ -55879,6 +55977,28 @@
           }
         ]
       },
+      "ContactRefData": {
+        "type": "object",
+        "required": [
+          "contact_id",
+          "email",
+          "user_id"
+        ],
+        "properties": {
+          "contact_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ContactSort": {
         "type": "string",
         "enum": [
@@ -55894,6 +56014,27 @@
           "pending",
           "not_subscribed",
           "unsubscribed"
+        ]
+      },
+      "ContactTopicData": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContactRefData"
+          },
+          {
+            "$ref": "#/components/schemas/ConsentCauseData"
+          },
+          {
+            "type": "object",
+            "required": [
+              "topic_id"
+            ],
+            "properties": {
+              "topic_id": {
+                "type": "string"
+              }
+            }
+          }
         ]
       },
       "CreateApiImageBody": {
@@ -56650,6 +56791,36 @@
           "published"
         ]
       },
+      "DomainEventData": {
+        "type": "object",
+        "required": [
+          "domain_id",
+          "name",
+          "status",
+          "region",
+          "records"
+        ],
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DomainStatus"
+          },
+          "region": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainRecord"
+            }
+          }
+        }
+      },
       "DomainListItem": {
         "type": "object",
         "required": [
@@ -57260,7 +57431,7 @@
             "items": {
               "$ref": "#/components/schemas/WebhookEventType"
             },
-            "description": "At least one of `email.sent`, `email.delivered`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained`, `email.delivery_delayed`, `email.rejected`, `email.failed`, `email.unsubscribed`, `email.received`, `email.held`, `contact.created`, `contact.updated` or `contact.deleted`."
+            "description": "At least one event type. An endpoint with every event type selected also receives the event types that Inboxjot adds later."
           }
         }
       },
@@ -62740,6 +62911,46 @@
           }
         }
       },
+      "SuppressionEventData": {
+        "type": "object",
+        "required": [
+          "suppression_id",
+          "email",
+          "reason",
+          "scope",
+          "expires_at"
+        ],
+        "properties": {
+          "suppression_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SuppressionReason"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SuppressionScope"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "email_id": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailTag"
+            }
+          }
+        }
+      },
       "SuppressionExportFilters": {
         "type": "object",
         "properties": {
@@ -64121,6 +64332,177 @@
                 "description": "Always `email.held`."
               }
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ContactBrandData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "contact.subscribed"
+                ],
+                "description": "Always `contact.subscribed`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ContactBrandData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "contact.unsubscribed"
+                ],
+                "description": "Always `contact.unsubscribed`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ContactTopicData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "contact.topic.subscribed"
+                ],
+                "description": "Always `contact.topic.subscribed`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ContactTopicData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "contact.topic.unsubscribed"
+                ],
+                "description": "Always `contact.topic.unsubscribed`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/CampaignSentData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "campaign.sent"
+                ],
+                "description": "Always `campaign.sent`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SuppressionEventData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "suppression.created"
+                ],
+                "description": "Always `suppression.created`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SuppressionEventData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "suppression.deleted"
+                ],
+                "description": "Always `suppression.deleted`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/DomainEventData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "domain.verified"
+                ],
+                "description": "Always `domain.verified`."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/DomainEventData"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "domain.failed"
+                ],
+                "description": "Always `domain.failed`."
+              }
+            }
           }
         ]
       },
@@ -64141,7 +64523,16 @@
           "contact.updated",
           "contact.deleted",
           "email.received",
-          "email.held"
+          "email.held",
+          "contact.subscribed",
+          "contact.unsubscribed",
+          "contact.topic.subscribed",
+          "contact.topic.unsubscribed",
+          "campaign.sent",
+          "suppression.created",
+          "suppression.deleted",
+          "domain.verified",
+          "domain.failed"
         ]
       },
       "WebhookExportFilters": {
