@@ -41615,6 +41615,32 @@
         "responses": {
           "201": {
             "description": "Created the template.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -41637,26 +41663,6 @@
                   "updated_at": "2026-10-21T09:00:00.000Z",
                   "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -42096,6 +42102,12 @@
           "200": {
             "description": "Returns the template.",
             "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
               "x-request-id": {
                 "$ref": "#/components/headers/RequestId"
               },
@@ -42852,6 +42864,12 @@
           "200": {
             "description": "Returns the updated template.",
             "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft after this update."
+              },
               "x-request-id": {
                 "$ref": "#/components/headers/RequestId"
               },
@@ -43379,6 +43397,32 @@
         "responses": {
           "200": {
             "description": "Published the draft. New sends use it.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -43401,26 +43445,6 @@
                   "updated_at": "2026-10-21T09:00:00.000Z",
                   "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -45529,6 +45553,32 @@
         "responses": {
           "200": {
             "description": "Restored the version into the template. The state before it stays in history.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -45551,26 +45601,6 @@
                   "updated_at": "2026-10-21T09:00:00.000Z",
                   "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },

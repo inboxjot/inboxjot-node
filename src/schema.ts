@@ -31831,6 +31831,8 @@ export interface operations {
             /** @description Created the template. */
             201: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32139,6 +32141,8 @@ export interface operations {
             /** @description Returns the template. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32608,6 +32612,8 @@ export interface operations {
             /** @description Returns the updated template. */
             200: {
                 headers: {
+                    /** @description The version of the draft after this update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32943,6 +32949,8 @@ export interface operations {
             /** @description Published the draft. New sends use it. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -34285,6 +34293,8 @@ export interface operations {
             /** @description Restored the version into the template. The state before it stays in history. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
