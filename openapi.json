@@ -491,7 +491,7 @@
             }
           },
           "403": {
-            "description": "The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
+            "description": "The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5653,6 +5653,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6126,6 +6127,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6903,6 +6905,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -7775,6 +7778,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8296,6 +8300,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8738,6 +8743,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -9180,6 +9186,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -9641,6 +9648,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -12440,6 +12448,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -27959,7 +27968,7 @@
             }
           },
           "403": {
-            "description": "The workspace is on the Hobby plan, or the key is a Sending key.",
+            "description": "The workspace has every inbox its plan includes, the key is a Sending key, or the request comes from outside its IP allowlist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28622,7 +28631,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Deleted the inbox. Its messages stay.",
+            "description": "Deleted the inbox. Its messages and their files are deleted soon after.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30050,7 +30059,7 @@
             }
           },
           "403": {
-            "description": "The workspace is on the Hobby plan, or the key is a Sending key.",
+            "description": "The key is a Sending key, or the request comes from outside its IP allowlist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41606,6 +41615,32 @@
         "responses": {
           "201": {
             "description": "Created the template.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -41625,28 +41660,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -42085,6 +42101,29 @@
         "responses": {
           "200": {
             "description": "Returns the template.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -42104,25 +42143,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
               }
             }
           },
@@ -42804,6 +42827,15 @@
             }
           },
           {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The `etag` of the template you read. When the draft changed after it, the request fails with `412 precondition_failed` and changes nothing.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
@@ -42831,6 +42863,32 @@
         "responses": {
           "200": {
             "description": "Returns the updated template.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft after this update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -42850,28 +42908,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-22T14:30:00.000Z",
+                  "etag": "\"a3f9d27c4e1b8a5f0c6d2e9b7f4a1c8d5e0b3f6a9c2d7e4b1f8a5c0d3e6b9f2a\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -43039,6 +43078,43 @@
                   "name": "concurrent_idempotent_requests",
                   "status": 409,
                   "message": "A request with this idempotency key is still in progress. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "412": {
+            "description": "The draft changed after the version in `If-Match`, and nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "precondition_failed",
+                  "status": 412,
+                  "message": "The template changed after the version in If-Match.",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -43321,6 +43397,32 @@
         "responses": {
           "200": {
             "description": "Published the draft. New sends use it.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -43340,28 +43442,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -45470,6 +45553,32 @@
         "responses": {
           "200": {
             "description": "Restored the version into the template. The state before it stays in history.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the draft. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -45489,28 +45598,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -52949,6 +53039,19 @@
                     "properties": null
                   }
                 ]
+              },
+              "utm": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/UtmInput",
+                    "description": "UTM parameters for every web link in the email. `utm_content` is `a` or `b` when the campaign has Variant B. Send an object to turn them on or change values, and `null` to turn them off.",
+                    "properties": null
+                  },
+                  {
+                    "type": "null",
+                    "properties": null
+                  }
+                ]
               }
             }
           }
@@ -57310,6 +57413,7 @@
           "domain_not_verified",
           "rate_limit_exceeded",
           "conflict",
+          "precondition_failed",
           "limit_exceeded",
           "test_mode",
           "reauthentication_required",
@@ -60241,7 +60345,8 @@
           "time_zone",
           "ab_test",
           "ab_winner",
-          "gradual"
+          "gradual",
+          "utm"
         ],
         "properties": {
           "id": {
@@ -60473,6 +60578,19 @@
               {
                 "$ref": "#/components/schemas/GradualSend",
                 "description": "How the campaign spreads its audience over several days, or `null` when it sends to everyone at once.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "utm": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Utm",
+                "description": "The UTM parameters added to every web link in the email, or `null` when the campaign adds none.",
                 "properties": null
               },
               {
@@ -61152,6 +61270,7 @@
           "has_unpublished_changes",
           "created_at",
           "updated_at",
+          "etag",
           "reply_to",
           "published_version_id"
         ],
@@ -61219,6 +61338,10 @@
             "type": "string",
             "format": "date-time",
             "description": "When it last changed."
+          },
+          "etag": {
+            "type": "string",
+            "description": "The version of the draft, the same value as the `ETag` header. Send it in `If-Match` on an update to refuse the update when the draft changed after you read it."
           }
         }
       },
@@ -63380,6 +63503,54 @@
                 "properties": null
               }
             ]
+          }
+        }
+      },
+      "Utm": {
+        "type": "object",
+        "required": [
+          "source",
+          "medium",
+          "campaign"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The `utm_source` value."
+          },
+          "medium": {
+            "type": "string",
+            "description": "The `utm_medium` value."
+          },
+          "campaign": {
+            "type": "string",
+            "description": "The `utm_campaign` value."
+          }
+        }
+      },
+      "UtmInput": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_source` value, 1 to 200 characters. Defaults to `inboxjot`."
+          },
+          "medium": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_medium` value, 1 to 200 characters. Defaults to `email`."
+          },
+          "campaign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_campaign` value, 1 to 200 characters. Defaults to the campaign name when you turn them on, such as `spring_sale`."
           }
         }
       },

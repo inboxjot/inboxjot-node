@@ -9,6 +9,10 @@ export type CreateTemplateOptions =
   components['schemas']['CreateApiTemplateBody'];
 export type Template = components['schemas']['PublicTemplate'];
 export type UpdateTemplateOptions = components['schemas']['ApiTemplateBody'];
+export type UpdateTemplateRequestOptions = RequestOptions & {
+  /** The `etag` of the template you read. A newer draft fails with `412 precondition_failed`. */
+  ifMatch?: string;
+};
 export type DeleteTemplateResponse = components['schemas']['StatusOk'];
 export type ListTemplateVersionsOptions = PageQuery<
   NonNullable<
@@ -50,7 +54,7 @@ export class Templates {
   update(
     templateId: string,
     body: UpdateTemplateOptions,
-    options?: RequestOptions
+    options?: UpdateTemplateRequestOptions
   ): Promise<Template> {
     const path = `/v1/templates/${encodeURIComponent(templateId)}`;
 

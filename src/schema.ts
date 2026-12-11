@@ -1472,6 +1472,7 @@ export interface components {
             /** @description The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic. */
             topic_id?: string | null;
             ab_test?: components["schemas"]["AbTestInput"] | null;
+            utm?: components["schemas"]["UtmInput"] | null;
         };
         ApiEmail: {
             /** @description The email id. */
@@ -2949,7 +2950,7 @@ export interface components {
             location: string;
         };
         /** @enum {string} */
-        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
+        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "precondition_failed" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
         EventBody: {
             /** @description Your ID for this event, 1 to 64 letters, numbers, `-` or `_`, such as a UUID. Inboxjot records an ID once for 24 hours, so a retry with the same ID is safe. IDs from a tracking key are checked per user, apart from your server's. */
             id?: string | null;
@@ -4007,6 +4008,7 @@ export interface components {
             ab_test: components["schemas"]["AbTest"] | null;
             ab_winner: components["schemas"]["Variant"] | null;
             gradual: components["schemas"]["GradualSend"] | null;
+            utm: components["schemas"]["Utm"] | null;
             /**
              * Format: date-time
              * @description When it was created.
@@ -4304,6 +4306,8 @@ export interface components {
              * @description When it last changed.
              */
             updated_at: string;
+            /** @description The version of the draft, the same value as the `ETag` header. Send it in `If-Match` on an update to refuse the update when the draft changed after you read it. */
+            etag: string;
         };
         PublicTemplateListItem: {
             /** @description The template id. */
@@ -5064,6 +5068,22 @@ export interface components {
             count: number;
             first: components["schemas"]["UsedCampaign"] | null;
         };
+        Utm: {
+            /** @description The `utm_source` value. */
+            source: string;
+            /** @description The `utm_medium` value. */
+            medium: string;
+            /** @description The `utm_campaign` value. */
+            campaign: string;
+        };
+        UtmInput: {
+            /** @description The `utm_source` value, 1 to 200 characters. Defaults to `inboxjot`. */
+            source?: string | null;
+            /** @description The `utm_medium` value, 1 to 200 characters. Defaults to `email`. */
+            medium?: string | null;
+            /** @description The `utm_campaign` value, 1 to 200 characters. Defaults to the campaign name when you turn them on, such as `spring_sale`. */
+            campaign?: string | null;
+        };
         /** @enum {string} */
         Variant: "a" | "b";
         VariantInput: components["schemas"]["EmailSourceInput"] & {
@@ -5637,7 +5657,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
+            /** @description The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -8963,6 +8983,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9276,6 +9297,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9774,6 +9796,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10344,6 +10367,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10685,6 +10709,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10973,6 +10998,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -11261,6 +11287,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -11558,6 +11585,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -13308,6 +13336,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -23206,7 +23235,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The workspace is on the Hobby plan, or the key is a Sending key. */
+            /** @description The workspace has every inbox its plan includes, the key is a Sending key, or the request comes from outside its IP allowlist. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -23627,7 +23656,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Deleted the inbox. Its messages stay. */
+            /** @description Deleted the inbox. Its messages and their files are deleted soon after. */
             200: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -24529,7 +24558,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The workspace is on the Hobby plan, or the key is a Sending key. */
+            /** @description The key is a Sending key, or the request comes from outside its IP allowlist. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -31802,6 +31831,8 @@ export interface operations {
             /** @description Created the template. */
             201: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -31826,7 +31857,8 @@ export interface operations {
                      *       "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                      *       "has_unpublished_changes": false,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
-                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *       "updated_at": "2026-10-21T09:00:00.000Z",
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["PublicTemplate"];
@@ -32109,6 +32141,8 @@ export interface operations {
             /** @description Returns the template. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32132,7 +32166,8 @@ export interface operations {
                      *       "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                      *       "has_unpublished_changes": false,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
-                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *       "updated_at": "2026-10-21T09:00:00.000Z",
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["PublicTemplate"];
@@ -32552,6 +32587,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description The `etag` of the template you read. When the draft changed after it, the request fails with `412 precondition_failed` and changes nothing. */
+                "If-Match"?: string;
                 /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
                 "Idempotency-Key"?: string;
             };
@@ -32575,6 +32612,8 @@ export interface operations {
             /** @description Returns the updated template. */
             200: {
                 headers: {
+                    /** @description The version of the draft after this update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32599,7 +32638,8 @@ export interface operations {
                      *       "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                      *       "has_unpublished_changes": false,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
-                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *       "updated_at": "2026-10-22T14:30:00.000Z",
+                     *       "etag": "\"a3f9d27c4e1b8a5f0c6d2e9b7f4a1c8d5e0b3f6a9c2d7e4b1f8a5c0d3e6b9f2a\""
                      *     }
                      */
                     "application/json": components["schemas"]["PublicTemplate"];
@@ -32723,6 +32763,30 @@ export interface operations {
                      *       "name": "concurrent_idempotent_requests",
                      *       "status": 409,
                      *       "message": "A request with this idempotency key is still in progress. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The draft changed after the version in `If-Match`, and nothing changed. */
+            412: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "precondition_failed",
+                     *       "status": 412,
+                     *       "message": "The template changed after the version in If-Match.",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }
@@ -32885,6 +32949,8 @@ export interface operations {
             /** @description Published the draft. New sends use it. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -32909,7 +32975,8 @@ export interface operations {
                      *       "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                      *       "has_unpublished_changes": false,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
-                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *       "updated_at": "2026-10-21T09:00:00.000Z",
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["PublicTemplate"];
@@ -34226,6 +34293,8 @@ export interface operations {
             /** @description Restored the version into the template. The state before it stays in history. */
             200: {
                 headers: {
+                    /** @description The version of the draft. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -34250,7 +34319,8 @@ export interface operations {
                      *       "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                      *       "has_unpublished_changes": false,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
-                     *       "updated_at": "2026-10-21T09:00:00.000Z"
+                     *       "updated_at": "2026-10-21T09:00:00.000Z",
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["PublicTemplate"];

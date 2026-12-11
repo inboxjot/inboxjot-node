@@ -1,7 +1,14 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import type { components } from '../src';
-import { createClient, json, mockFetch, readRoutes } from './fetch';
+import {
+  apiError,
+  createClient,
+  json,
+  mockFetch,
+  readCall,
+  readRoutes,
+} from './fetch';
 
 type Schemas = components['schemas'];
 
@@ -35,6 +42,25 @@ describe('Templates', () => {
       'PATCH https://api.test/v1/templates/tpl_1/versions/ver_1',
       'POST https://api.test/v1/templates/tpl_1/versions/ver_1/restore',
     ]);
+  });
+
+  it('sends If-Match and does not retry a stale update', async () => {
+    const fetch = mockFetch(apiError(412, 'precondition_failed'));
+    const { templates } = createClient(fetch);
+
+    const error = await templates
+      .update(
+        'tpl_1',
+        { subject: 'Hi' },
+        { ifMatch: '"v1"', idempotencyKey: 'k1' }
+      )
+      .catch((error: unknown) => error);
+
+    expect(error).toMatchObject({ name: 'precondition_failed', status: 412 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const { init } = readCall(fetch);
+    expect(new Headers(init.headers).get('If-Match')).toBe('"v1"');
+    expect(JSON.parse(init.body as string)).toEqual({ subject: 'Hi' });
   });
 
   it('takes its types from the spec', () => {

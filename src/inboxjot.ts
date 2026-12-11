@@ -85,6 +85,7 @@ export class Inboxjot {
       body?: unknown;
       query?: Query;
       redirect?: boolean;
+      ifMatch?: string;
     } = {}
   ): Promise<T> {
     const hasBody = options.body !== undefined;
@@ -100,6 +101,9 @@ export class Inboxjot {
     }
     if (options.idempotencyKey !== undefined) {
       headers['Idempotency-Key'] = options.idempotencyKey;
+    }
+    if (options.ifMatch !== undefined) {
+      headers['If-Match'] = options.ifMatch;
     }
 
     const query = Object.entries(options.query ?? {}).filter(
