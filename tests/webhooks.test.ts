@@ -249,6 +249,32 @@ describe('Webhooks', () => {
         case 'email.sent':
           expectTypeOf(event.data).not.toHaveProperty('bounce');
           return event.data.email_id;
+
+        case 'contact.subscribed':
+        case 'contact.unsubscribed':
+          expectTypeOf(event.data).toEqualTypeOf<Schemas['ContactBrandData']>();
+          return event.data.brand_id;
+
+        case 'contact.topic.subscribed':
+        case 'contact.topic.unsubscribed':
+          expectTypeOf(event.data).toEqualTypeOf<Schemas['ContactTopicData']>();
+          return event.data.topic_id;
+
+        case 'campaign.sent':
+          expectTypeOf(event.data).toEqualTypeOf<Schemas['CampaignSentData']>();
+          return event.data.campaign_id;
+
+        case 'suppression.created':
+        case 'suppression.deleted':
+          expectTypeOf(event.data).toEqualTypeOf<
+            Schemas['SuppressionEventData']
+          >();
+          return event.data.suppression_id;
+
+        case 'domain.verified':
+        case 'domain.failed':
+          expectTypeOf(event.data).toEqualTypeOf<Schemas['DomainEventData']>();
+          return event.data.domain_id;
       }
     };
 

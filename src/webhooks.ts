@@ -7,6 +7,13 @@ export type WebhookEventType = WebhookEvent['type'];
 export type EmailEventData = components['schemas']['EmailEventData'];
 export type ContactEventData = components['schemas']['ContactEventData'];
 export type InboundEmailData = components['schemas']['InboundEmailData'];
+export type ContactBrandData = components['schemas']['ContactBrandData'];
+export type ContactTopicData = components['schemas']['ContactTopicData'];
+export type ConsentSource = components['schemas']['ConsentSource'];
+export type CampaignSentData = components['schemas']['CampaignSentData'];
+export type SuppressionEventData =
+  components['schemas']['SuppressionEventData'];
+export type DomainEventData = components['schemas']['DomainEventData'];
 export type WebhookHeaders =
   | Headers
   | Record<string, string | string[] | undefined>;

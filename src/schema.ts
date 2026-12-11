@@ -2209,6 +2209,19 @@ export interface components {
         };
         /** @enum {string} */
         CampaignPauseReason: "manual" | "daily_limit" | "gradual" | "bounce_rate" | "complaint_rate" | "sending_paused" | "domain_unverified" | "no_plan" | "plan_limit";
+        CampaignSentData: {
+            campaign_id: string;
+            name: string;
+            topic_id: string;
+            /** Format: int32 */
+            queued_count: number;
+            /** Format: int32 */
+            skipped_count: number;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            completed_at: string;
+        };
         /** @enum {string} */
         CampaignSort: "sent" | "name";
         /** @enum {string} */
@@ -2276,6 +2289,13 @@ export interface components {
             /** @description Up to 20 rules in all. A rule can be a group of rules, one level deep. */
             rules: components["schemas"]["Condition"][];
         };
+        ConsentCauseData: {
+            source: components["schemas"]["ConsentSource"];
+            email_id?: string;
+            tags?: components["schemas"]["EmailTag"][];
+        };
+        /** @enum {string} */
+        ConsentSource: "one_click" | "preferences" | "complaint" | "form" | "confirmation" | "dashboard" | "api" | "mcp" | "import" | "automation";
         ContactBrand: {
             /** @description The brand id. */
             id: string;
@@ -2294,6 +2314,9 @@ export interface components {
              */
             unsubscribed_at: string | null;
             unsubscribe_source: components["schemas"]["UnsubscribeSource"] | null;
+        };
+        ContactBrandData: components["schemas"]["ContactRefData"] & components["schemas"]["ConsentCauseData"] & {
+            brand_id: string;
         };
         /** @enum {string} */
         ContactBrandStatus: "subscribed" | "unsubscribed";
@@ -2489,10 +2512,18 @@ export interface components {
         /** @enum {string} */
         ContactPropertyType: "text" | "number" | "boolean" | "date" | "choice";
         ContactPropertyValue: string | number | boolean | null;
+        ContactRefData: {
+            contact_id: string;
+            email: string;
+            user_id: string | null;
+        };
         /** @enum {string} */
         ContactSort: "added" | "contact" | "last_activity";
         /** @enum {string} */
         ContactStatus: "subscribed" | "pending" | "not_subscribed" | "unsubscribed";
+        ContactTopicData: components["schemas"]["ContactRefData"] & components["schemas"]["ConsentCauseData"] & {
+            topic_id: string;
+        };
         CreateApiImageBody: {
             /** @description The `key` from Create Image Upload URL. */
             key: string;
@@ -2735,6 +2766,13 @@ export interface components {
         };
         /** @enum {string} */
         DocumentVersionReason: "checkpoint" | "manual" | "before_agent_edit" | "before_restore" | "restored" | "published";
+        DomainEventData: {
+            domain_id: string;
+            name: string;
+            status: components["schemas"]["DomainStatus"];
+            region: string;
+            records: components["schemas"]["DomainRecord"][];
+        };
         DomainListItem: {
             /** @description The domain id. */
             id: string;
@@ -2904,7 +2942,7 @@ export interface components {
             name: string;
             /** @description An `https://` URL on a public address, up to 2,000 characters. It cannot hold a user name or password. */
             url: string;
-            /** @description At least one of `email.sent`, `email.delivered`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained`, `email.delivery_delayed`, `email.rejected`, `email.failed`, `email.unsubscribed`, `email.received`, `email.held`, `contact.created`, `contact.updated` or `contact.deleted`. */
+            /** @description At least one event type. An endpoint with every event type selected also receives the event types that Inboxjot adds later. */
             events: components["schemas"]["WebhookEventType"][];
         };
         EndpointChangesBody: {
@@ -4799,6 +4837,16 @@ export interface components {
             /** @description Runs that took each path of a `check_if` step with more than one path or of a `random_split` step, in path order. `no` counts the rest of a `check_if` step. */
             paths: number[];
         };
+        SuppressionEventData: {
+            suppression_id: string;
+            email: string;
+            reason: components["schemas"]["SuppressionReason"];
+            scope: components["schemas"]["SuppressionScope"];
+            /** Format: date-time */
+            expires_at: string | null;
+            email_id?: string;
+            tags?: components["schemas"]["EmailTag"][];
+        };
         SuppressionExportFilters: {
             reason?: string | null;
             query?: string | null;
@@ -5297,9 +5345,72 @@ export interface components {
              * @enum {string}
              */
             type: "email.held";
+        } | {
+            data: components["schemas"]["ContactBrandData"];
+            /**
+             * @description Always `contact.subscribed`.
+             * @enum {string}
+             */
+            type: "contact.subscribed";
+        } | {
+            data: components["schemas"]["ContactBrandData"];
+            /**
+             * @description Always `contact.unsubscribed`.
+             * @enum {string}
+             */
+            type: "contact.unsubscribed";
+        } | {
+            data: components["schemas"]["ContactTopicData"];
+            /**
+             * @description Always `contact.topic.subscribed`.
+             * @enum {string}
+             */
+            type: "contact.topic.subscribed";
+        } | {
+            data: components["schemas"]["ContactTopicData"];
+            /**
+             * @description Always `contact.topic.unsubscribed`.
+             * @enum {string}
+             */
+            type: "contact.topic.unsubscribed";
+        } | {
+            data: components["schemas"]["CampaignSentData"];
+            /**
+             * @description Always `campaign.sent`.
+             * @enum {string}
+             */
+            type: "campaign.sent";
+        } | {
+            data: components["schemas"]["SuppressionEventData"];
+            /**
+             * @description Always `suppression.created`.
+             * @enum {string}
+             */
+            type: "suppression.created";
+        } | {
+            data: components["schemas"]["SuppressionEventData"];
+            /**
+             * @description Always `suppression.deleted`.
+             * @enum {string}
+             */
+            type: "suppression.deleted";
+        } | {
+            data: components["schemas"]["DomainEventData"];
+            /**
+             * @description Always `domain.verified`.
+             * @enum {string}
+             */
+            type: "domain.verified";
+        } | {
+            data: components["schemas"]["DomainEventData"];
+            /**
+             * @description Always `domain.failed`.
+             * @enum {string}
+             */
+            type: "domain.failed";
         };
         /** @enum {string} */
-        WebhookEventType: "email.sent" | "email.delivered" | "email.opened" | "email.clicked" | "email.bounced" | "email.complained" | "email.delivery_delayed" | "email.rejected" | "email.failed" | "email.unsubscribed" | "contact.created" | "contact.updated" | "contact.deleted" | "email.received" | "email.held";
+        WebhookEventType: "email.sent" | "email.delivered" | "email.opened" | "email.clicked" | "email.bounced" | "email.complained" | "email.delivery_delayed" | "email.rejected" | "email.failed" | "email.unsubscribed" | "contact.created" | "contact.updated" | "contact.deleted" | "email.received" | "email.held" | "contact.subscribed" | "contact.unsubscribed" | "contact.topic.subscribed" | "contact.topic.unsubscribed" | "campaign.sent" | "suppression.created" | "suppression.deleted" | "domain.verified" | "domain.failed";
         WebhookExportFilters: {
             endpoint_id?: string | null;
             event_type?: string | null;
