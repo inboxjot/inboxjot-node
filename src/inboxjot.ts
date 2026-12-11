@@ -35,7 +35,7 @@ export type PageQuery<T> = {
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 type Query = Record<string, string | number | boolean | null | undefined>;
 
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 
 export class Inboxjot {
   private readonly apiKey: string;
