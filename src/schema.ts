@@ -1472,6 +1472,7 @@ export interface components {
             /** @description The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic. */
             topic_id?: string | null;
             ab_test?: components["schemas"]["AbTestInput"] | null;
+            utm?: components["schemas"]["UtmInput"] | null;
         };
         ApiEmail: {
             /** @description The email id. */
@@ -1659,7 +1660,14 @@ export interface components {
         ApiKeyPermission: "full" | "sending" | "tracking" | "custom";
         /** @enum {string} */
         ApiKeyStatus: "active" | "inactive";
-        ApiTemplateBody: components["schemas"]["EmailSourceInput"] & {
+        ApiTemplateBody: components["schemas"]["ApiTemplateFields"] & {
+            /**
+             * @description The `updated_at` of the template that this change starts from, as an ISO 8601 timestamp. When the draft changed after it, the request fails with `409 edit_conflict` and changes nothing. Leave it out to save without the check.
+             * @example 2026-10-21T09:00:00.000Z
+             */
+            base_updated_at?: string | null;
+        };
+        ApiTemplateFields: components["schemas"]["EmailSourceInput"] & {
             /** @description The template name, 1 to 200 characters. */
             name?: string | null;
             /** @description The default from address, up to 320 characters. */
@@ -2498,7 +2506,7 @@ export interface components {
             /** @description The file name, up to 255 characters. Defaults to `image`. */
             file_name?: string | null;
         };
-        CreateApiTemplateBody: components["schemas"]["ApiTemplateBody"] & {
+        CreateApiTemplateBody: components["schemas"]["ApiTemplateFields"] & {
             /** @description The template name, 1 to 200 characters. */
             name: string;
             /** @description A ready-made design: `welcome`, `verify-email`, `password-reset`, `receipt`, `newsletter`, `product-launch`, `event-invite` or `re-engagement`. Ignored when you send `html`. */
@@ -2949,7 +2957,7 @@ export interface components {
             location: string;
         };
         /** @enum {string} */
-        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
+        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "edit_conflict" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
         EventBody: {
             /** @description Your ID for this event, 1 to 64 letters, numbers, `-` or `_`, such as a UUID. Inboxjot records an ID once for 24 hours, so a retry with the same ID is safe. IDs from a tracking key are checked per user, apart from your server's. */
             id?: string | null;
@@ -4007,6 +4015,7 @@ export interface components {
             ab_test: components["schemas"]["AbTest"] | null;
             ab_winner: components["schemas"]["Variant"] | null;
             gradual: components["schemas"]["GradualSend"] | null;
+            utm: components["schemas"]["Utm"] | null;
             /**
              * Format: date-time
              * @description When it was created.
@@ -5064,6 +5073,22 @@ export interface components {
             count: number;
             first: components["schemas"]["UsedCampaign"] | null;
         };
+        Utm: {
+            /** @description The `utm_source` value. */
+            source: string;
+            /** @description The `utm_medium` value. */
+            medium: string;
+            /** @description The `utm_campaign` value. */
+            campaign: string;
+        };
+        UtmInput: {
+            /** @description The `utm_source` value, 1 to 200 characters. Defaults to `inboxjot`. */
+            source?: string | null;
+            /** @description The `utm_medium` value, 1 to 200 characters. Defaults to `email`. */
+            medium?: string | null;
+            /** @description The `utm_campaign` value, 1 to 200 characters. Defaults to the campaign name when you turn them on, such as `spring_sale`. */
+            campaign?: string | null;
+        };
         /** @enum {string} */
         Variant: "a" | "b";
         VariantInput: components["schemas"]["EmailSourceInput"] & {
@@ -5637,7 +5662,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
+            /** @description The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -8963,6 +8988,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9276,6 +9302,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -9774,6 +9801,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10344,6 +10372,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10685,6 +10714,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -10973,6 +11003,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -11261,6 +11292,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -11558,6 +11590,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -13308,6 +13341,7 @@ export interface operations {
                      *       "ab_test": null,
                      *       "ab_winner": null,
                      *       "gradual": null,
+                     *       "utm": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "updated_at": "2026-10-21T09:00:00.000Z"
                      *     }
@@ -23206,7 +23240,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The workspace is on the Hobby plan, or the key is a Sending key. */
+            /** @description The workspace has every inbox its plan includes, the key is a Sending key, or the request comes from outside its IP allowlist. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -23627,7 +23661,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Deleted the inbox. Its messages stay. */
+            /** @description Deleted the inbox. Its messages and their files are deleted soon after. */
             200: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -24529,7 +24563,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The workspace is on the Hobby plan, or the key is a Sending key. */
+            /** @description The key is a Sending key, or the request comes from outside its IP allowlist. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -32565,7 +32599,8 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "subject": "Welcome aboard, {{first_name}}"
+                 *       "subject": "Welcome aboard, {{first_name}}",
+                 *       "base_updated_at": "2026-10-21T09:00:00.000Z"
                  *     }
                  */
                 "application/json": components["schemas"]["ApiTemplateBody"];
@@ -32706,7 +32741,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description The draft changed after `base_updated_at`, and nothing changed. Also sent while a request with the same Idempotency-Key is still running. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -32720,9 +32755,9 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "name": "concurrent_idempotent_requests",
+                     *       "name": "edit_conflict",
                      *       "status": 409,
-                     *       "message": "A request with this idempotency key is still in progress. Try again later.",
+                     *       "message": "The template changed after base_updated_at.",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }

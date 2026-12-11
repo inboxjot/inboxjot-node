@@ -491,7 +491,7 @@
             }
           },
           "403": {
-            "description": "The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
+            "description": "The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5653,6 +5653,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6126,6 +6127,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -6903,6 +6905,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -7775,6 +7778,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8296,6 +8300,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -8738,6 +8743,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -9180,6 +9186,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -9641,6 +9648,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -12440,6 +12448,7 @@
                   "ab_test": null,
                   "ab_winner": null,
                   "gradual": null,
+                  "utm": null,
                   "created_at": "2026-10-21T09:00:00.000Z",
                   "updated_at": "2026-10-21T09:00:00.000Z"
                 }
@@ -27959,7 +27968,7 @@
             }
           },
           "403": {
-            "description": "The workspace is on the Hobby plan, or the key is a Sending key.",
+            "description": "The workspace has every inbox its plan includes, the key is a Sending key, or the request comes from outside its IP allowlist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28622,7 +28631,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Deleted the inbox. Its messages stay.",
+            "description": "Deleted the inbox. Its messages and their files are deleted soon after.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30050,7 +30059,7 @@
             }
           },
           "403": {
-            "description": "The workspace is on the Hobby plan, or the key is a Sending key.",
+            "description": "The key is a Sending key, or the request comes from outside its IP allowlist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42822,7 +42831,8 @@
                 "$ref": "#/components/schemas/ApiTemplateBody"
               },
               "example": {
-                "subject": "Welcome aboard, {{first_name}}"
+                "subject": "Welcome aboard, {{first_name}}",
+                "base_updated_at": "2026-10-21T09:00:00.000Z"
               }
             }
           },
@@ -43029,16 +43039,16 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "The draft changed after `base_updated_at`, and nothing changed. Also sent while a request with the same Idempotency-Key is still running.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
                 },
                 "example": {
-                  "name": "concurrent_idempotent_requests",
+                  "name": "edit_conflict",
                   "status": 409,
-                  "message": "A request with this idempotency key is still in progress. Try again later.",
+                  "message": "The template changed after base_updated_at.",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -52949,6 +52959,19 @@
                     "properties": null
                   }
                 ]
+              },
+              "utm": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/UtmInput",
+                    "description": "UTM parameters for every web link in the email. `utm_content` is `a` or `b` when the campaign has Variant B. Send an object to turn them on or change values, and `null` to turn them off.",
+                    "properties": null
+                  },
+                  {
+                    "type": "null",
+                    "properties": null
+                  }
+                ]
               }
             }
           }
@@ -53407,6 +53430,26 @@
         ]
       },
       "ApiTemplateBody": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiTemplateFields"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "base_updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The `updated_at` of the template that this change starts from, as an ISO 8601 timestamp. When the draft changed after it, the request fails with `409 edit_conflict` and changes nothing. Leave it out to save without the check.",
+                "example": "2026-10-21T09:00:00.000Z"
+              }
+            }
+          }
+        ]
+      },
+      "ApiTemplateFields": {
         "allOf": [
           {
             "$ref": "#/components/schemas/EmailSourceInput"
@@ -55815,7 +55858,7 @@
       "CreateApiTemplateBody": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/ApiTemplateBody"
+            "$ref": "#/components/schemas/ApiTemplateFields"
           },
           {
             "type": "object",
@@ -57310,6 +57353,7 @@
           "domain_not_verified",
           "rate_limit_exceeded",
           "conflict",
+          "edit_conflict",
           "limit_exceeded",
           "test_mode",
           "reauthentication_required",
@@ -60241,7 +60285,8 @@
           "time_zone",
           "ab_test",
           "ab_winner",
-          "gradual"
+          "gradual",
+          "utm"
         ],
         "properties": {
           "id": {
@@ -60473,6 +60518,19 @@
               {
                 "$ref": "#/components/schemas/GradualSend",
                 "description": "How the campaign spreads its audience over several days, or `null` when it sends to everyone at once.",
+                "properties": null
+              },
+              {
+                "type": "null",
+                "properties": null
+              }
+            ]
+          },
+          "utm": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Utm",
+                "description": "The UTM parameters added to every web link in the email, or `null` when the campaign adds none.",
                 "properties": null
               },
               {
@@ -63380,6 +63438,54 @@
                 "properties": null
               }
             ]
+          }
+        }
+      },
+      "Utm": {
+        "type": "object",
+        "required": [
+          "source",
+          "medium",
+          "campaign"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The `utm_source` value."
+          },
+          "medium": {
+            "type": "string",
+            "description": "The `utm_medium` value."
+          },
+          "campaign": {
+            "type": "string",
+            "description": "The `utm_campaign` value."
+          }
+        }
+      },
+      "UtmInput": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_source` value, 1 to 200 characters. Defaults to `inboxjot`."
+          },
+          "medium": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_medium` value, 1 to 200 characters. Defaults to `email`."
+          },
+          "campaign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `utm_campaign` value, 1 to 200 characters. Defaults to the campaign name when you turn them on, such as `spring_sale`."
           }
         }
       },

@@ -1,7 +1,14 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import type { components } from '../src';
-import { createClient, json, mockFetch, readRoutes } from './fetch';
+import {
+  apiError,
+  createClient,
+  json,
+  mockFetch,
+  readCall,
+  readRoutes,
+} from './fetch';
 
 type Schemas = components['schemas'];
 
@@ -35,6 +42,23 @@ describe('Templates', () => {
       'PATCH https://api.test/v1/templates/tpl_1/versions/ver_1',
       'POST https://api.test/v1/templates/tpl_1/versions/ver_1/restore',
     ]);
+  });
+
+  it('sends the base and does not retry an edit conflict', async () => {
+    const fetch = mockFetch(apiError(409, 'edit_conflict'));
+    const { templates } = createClient(fetch);
+    const base = '2026-10-21T09:00:00.000Z';
+
+    const error = await templates
+      .update('tpl_1', { subject: 'Hi', base_updated_at: base })
+      .catch((error: unknown) => error);
+
+    expect(error).toMatchObject({ name: 'edit_conflict', status: 409 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(readCall(fetch).init.body as string)).toEqual({
+      subject: 'Hi',
+      base_updated_at: base,
+    });
   });
 
   it('takes its types from the spec', () => {
