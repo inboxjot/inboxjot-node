@@ -41634,7 +41634,8 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
               }
             },
@@ -42094,6 +42095,23 @@
         "responses": {
           "200": {
             "description": "Returns the template.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -42113,25 +42131,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
               }
             }
           },
@@ -42813,6 +42815,15 @@
             }
           },
           {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The `etag` of the template you read. When the draft changed after it, the request fails with `412 precondition_failed` and changes nothing.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
@@ -42831,8 +42842,7 @@
                 "$ref": "#/components/schemas/ApiTemplateBody"
               },
               "example": {
-                "subject": "Welcome aboard, {{first_name}}",
-                "base_updated_at": "2026-10-21T09:00:00.000Z"
+                "subject": "Welcome aboard, {{first_name}}"
               }
             }
           },
@@ -42841,6 +42851,26 @@
         "responses": {
           "200": {
             "description": "Returns the updated template.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -42860,28 +42890,9 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-22T14:30:00.000Z",
+                  "etag": "\"a3f9d27c4e1b8a5f0c6d2e9b7f4a1c8d5e0b3f6a9c2d7e4b1f8a5c0d3e6b9f2a\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -43039,16 +43050,53 @@
             }
           },
           "409": {
-            "description": "The draft changed after `base_updated_at`, and nothing changed. Also sent while a request with the same Idempotency-Key is still running.",
+            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
                 },
                 "example": {
-                  "name": "edit_conflict",
+                  "name": "concurrent_idempotent_requests",
                   "status": 409,
-                  "message": "The template changed after base_updated_at.",
+                  "message": "A request with this idempotency key is still in progress. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "412": {
+            "description": "The draft changed after the version in `If-Match`, and nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "precondition_failed",
+                  "status": 412,
+                  "message": "The template changed after the version in If-Match.",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -43350,7 +43398,8 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
               }
             },
@@ -45499,7 +45548,8 @@
                   "published_version_id": "ver_06d2mfk8r5cx3nd8vt1qb",
                   "has_unpublished_changes": false,
                   "created_at": "2026-10-21T09:00:00.000Z",
-                  "updated_at": "2026-10-21T09:00:00.000Z"
+                  "updated_at": "2026-10-21T09:00:00.000Z",
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
               }
             },
@@ -53432,26 +53482,6 @@
       "ApiTemplateBody": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/ApiTemplateFields"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "base_updated_at": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "The `updated_at` of the template that this change starts from, as an ISO 8601 timestamp. When the draft changed after it, the request fails with `409 edit_conflict` and changes nothing. Leave it out to save without the check.",
-                "example": "2026-10-21T09:00:00.000Z"
-              }
-            }
-          }
-        ]
-      },
-      "ApiTemplateFields": {
-        "allOf": [
-          {
             "$ref": "#/components/schemas/EmailSourceInput"
           },
           {
@@ -55858,7 +55888,7 @@
       "CreateApiTemplateBody": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/ApiTemplateFields"
+            "$ref": "#/components/schemas/ApiTemplateBody"
           },
           {
             "type": "object",
@@ -57353,7 +57383,7 @@
           "domain_not_verified",
           "rate_limit_exceeded",
           "conflict",
-          "edit_conflict",
+          "precondition_failed",
           "limit_exceeded",
           "test_mode",
           "reauthentication_required",
@@ -61210,6 +61240,7 @@
           "has_unpublished_changes",
           "created_at",
           "updated_at",
+          "etag",
           "reply_to",
           "published_version_id"
         ],
@@ -61277,6 +61308,10 @@
             "type": "string",
             "format": "date-time",
             "description": "When it last changed."
+          },
+          "etag": {
+            "type": "string",
+            "description": "The version of the draft, the same value as the `ETag` header. Send it in `If-Match` on an update to refuse the update when the draft changed after you read it."
           }
         }
       },

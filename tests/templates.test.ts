@@ -44,21 +44,23 @@ describe('Templates', () => {
     ]);
   });
 
-  it('sends the base and does not retry an edit conflict', async () => {
-    const fetch = mockFetch(apiError(409, 'edit_conflict'));
+  it('sends If-Match and does not retry a stale update', async () => {
+    const fetch = mockFetch(apiError(412, 'precondition_failed'));
     const { templates } = createClient(fetch);
-    const base = '2026-10-21T09:00:00.000Z';
 
     const error = await templates
-      .update('tpl_1', { subject: 'Hi', base_updated_at: base })
+      .update(
+        'tpl_1',
+        { subject: 'Hi' },
+        { ifMatch: '"v1"', idempotencyKey: 'k1' }
+      )
       .catch((error: unknown) => error);
 
-    expect(error).toMatchObject({ name: 'edit_conflict', status: 409 });
+    expect(error).toMatchObject({ name: 'precondition_failed', status: 412 });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(readCall(fetch).init.body as string)).toEqual({
-      subject: 'Hi',
-      base_updated_at: base,
-    });
+    const { init } = readCall(fetch);
+    expect(new Headers(init.headers).get('If-Match')).toBe('"v1"');
+    expect(JSON.parse(init.body as string)).toEqual({ subject: 'Hi' });
   });
 
   it('takes its types from the spec', () => {
