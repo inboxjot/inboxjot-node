@@ -491,7 +491,7 @@
             }
           },
           "403": {
-            "description": "The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
+            "description": "The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write` or the access the new key would have.",
             "content": {
               "application/json": {
                 "schema": {
@@ -500,7 +500,7 @@
                 "example": {
                   "name": "forbidden",
                   "status": 403,
-                  "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                  "message": "This key can only send email",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -1245,7 +1245,7 @@
             }
           },
           "403": {
-            "description": "The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
+            "description": "The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1254,7 +1254,7 @@
                 "example": {
                   "name": "forbidden",
                   "status": 403,
-                  "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                  "message": "This key can only send email",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -1652,7 +1652,7 @@
             }
           },
           "403": {
-            "description": "The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`.",
+            "description": "The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1661,7 +1661,7 @@
                 "example": {
                   "name": "forbidden",
                   "status": 403,
-                  "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                  "message": "This key can only send email",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -56278,7 +56278,7 @@
             "items": {
               "$ref": "#/components/schemas/McpScope"
             },
-            "description": "What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because an API key cannot manage API keys."
+            "description": "What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because only a Full key can manage API keys."
           },
           "allowed_events": {
             "type": "array",
