@@ -21,7 +21,7 @@ describe('Suppressions', () => {
       { emails: ['ada@acme.dev'] },
       { idempotencyKey: 'key-1' }
     );
-    await suppressions.delete('sup_1', { idempotencyKey: 'key-2' });
+    await suppressions.delete('sup_1');
 
     expect(readRoutes(fetch)).toEqual([
       'GET https://api.test/v1/suppressions?reason=bounce&query=acme&sort=created_at&direction=desc&per_page=10',
@@ -32,7 +32,6 @@ describe('Suppressions', () => {
     expect(readCall(fetch, 1).init.body).toBe(
       JSON.stringify({ emails: ['ada@acme.dev'] })
     );
-    expect(readCall(fetch, 2).init.headers['Idempotency-Key']).toBe('key-2');
   });
 
   it('takes its types from the spec', () => {

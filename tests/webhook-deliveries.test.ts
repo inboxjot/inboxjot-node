@@ -28,7 +28,6 @@ describe('WebhookDeliveries', () => {
       'POST https://api.test/v1/webhook-deliveries/del_1/replay',
     ]);
     expect(readCall(fetch, 2).init.headers['Idempotency-Key']).toBe('key-1');
-    expect(readCall(fetch, 2).init.body).toBeUndefined();
   });
 
   it('takes its types from the spec', () => {

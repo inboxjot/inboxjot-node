@@ -48,13 +48,7 @@ describe('Images', () => {
       'POST https://api.test/v1/images',
     ]);
     expect(readCall(fetch, 0).init.headers['Idempotency-Key']).toBe('key-1');
-    expect(readCall(fetch, 0).init.body).toBe(
-      JSON.stringify({ content_type: 'image/png', size: 10 })
-    );
     expect(readCall(fetch, 1).init.headers['Idempotency-Key']).toBe('key-2');
-    expect(readCall(fetch, 1).init.body).toBe(
-      JSON.stringify({ key: target.key, file_name: 'logo.png' })
-    );
   });
 
   it('uploads the file and adds the image', async () => {

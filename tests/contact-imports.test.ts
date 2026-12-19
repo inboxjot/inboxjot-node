@@ -17,11 +17,11 @@ describe('ContactImports', () => {
     };
 
     await contactImports.list();
-    await contactImports.createUploadUrl(
-      { content_type: 'text/csv', size: 120 },
-      { idempotencyKey: 'key-1' }
-    );
-    await contactImports.create(contactImport, { idempotencyKey: 'key-2' });
+    await contactImports.createUploadUrl({
+      content_type: 'text/csv',
+      size: 120,
+    });
+    await contactImports.create(contactImport, { idempotencyKey: 'key-1' });
     await contactImports.get('imp_1');
 
     expect(readRoutes(fetch)).toEqual([
@@ -30,11 +30,10 @@ describe('ContactImports', () => {
       'POST https://api.test/v1/contact-imports',
       'GET https://api.test/v1/contact-imports/imp_1',
     ]);
-    expect(readCall(fetch, 1).init.headers['Idempotency-Key']).toBe('key-1');
     expect(readCall(fetch, 1).init.body).toBe(
       JSON.stringify({ content_type: 'text/csv', size: 120 })
     );
-    expect(readCall(fetch, 2).init.headers['Idempotency-Key']).toBe('key-2');
+    expect(readCall(fetch, 2).init.headers['Idempotency-Key']).toBe('key-1');
     expect(readCall(fetch, 2).init.body).toBe(JSON.stringify(contactImport));
   });
 

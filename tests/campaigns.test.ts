@@ -25,12 +25,12 @@ describe('Campaigns', () => {
     await campaigns.updateVersion('cmp_1', 'ver_1', { name: null });
     await campaigns.restoreVersion('cmp_1', 'ver_1');
     await campaigns.pause('cmp_1');
-    await campaigns.resume('cmp_1', { idempotencyKey: 'key-1' });
+    await campaigns.resume('cmp_1');
     await campaigns.getAbTest('cmp_1');
     await campaigns.pickAbTestWinner(
       'cmp_1',
       { variant: 'b' },
-      { idempotencyKey: 'key-2' }
+      { idempotencyKey: 'key-1' }
     );
 
     expect(readRoutes(fetch)).toEqual([
@@ -54,8 +54,7 @@ describe('Campaigns', () => {
       'POST https://api.test/v1/campaigns/cmp_1/ab-test/winner',
     ]);
     expect(readCall(fetch, 5).init.body).toBe('{}');
-    expect(readCall(fetch, 15).init.headers['Idempotency-Key']).toBe('key-1');
-    expect(readCall(fetch, 17).init.headers['Idempotency-Key']).toBe('key-2');
+    expect(readCall(fetch, 17).init.headers['Idempotency-Key']).toBe('key-1');
     expect(readCall(fetch, 17).init.body).toBe(
       JSON.stringify({ variant: 'b' })
     );
