@@ -30,6 +30,33 @@ describe('Images', () => {
     ]);
   });
 
+  it('creates an upload URL and adds the image', async () => {
+    const fetch = mockFetch(json(target), json({ id: 'img_1' }, 201));
+    const { images } = createClient(fetch);
+
+    await images.createUploadUrl(
+      { content_type: 'image/png', size: 10 },
+      { idempotencyKey: 'key-1' }
+    );
+    await images.add(
+      { key: target.key, file_name: 'logo.png' },
+      { idempotencyKey: 'key-2' }
+    );
+
+    expect(readRoutes(fetch)).toEqual([
+      'POST https://api.test/v1/images/presign',
+      'POST https://api.test/v1/images',
+    ]);
+    expect(readCall(fetch, 0).init.headers['Idempotency-Key']).toBe('key-1');
+    expect(readCall(fetch, 0).init.body).toBe(
+      JSON.stringify({ content_type: 'image/png', size: 10 })
+    );
+    expect(readCall(fetch, 1).init.headers['Idempotency-Key']).toBe('key-2');
+    expect(readCall(fetch, 1).init.body).toBe(
+      JSON.stringify({ key: target.key, file_name: 'logo.png' })
+    );
+  });
+
   it('uploads the file and adds the image', async () => {
     const fetch = mockFetch(
       json(target),
@@ -124,7 +151,15 @@ describe('Images', () => {
       Schemas['Image']
     >();
     expectTypeOf(images.get).returns.resolves.toEqualTypeOf<Schemas['Image']>();
-    expectTypeOf(images).not.toHaveProperty('create');
-    expectTypeOf(images).not.toHaveProperty('createUploadUrl');
+    expectTypeOf(images.createUploadUrl)
+      .parameter(0)
+      .toEqualTypeOf<Schemas['UploadUrlBody']>();
+    expectTypeOf(images.createUploadUrl).returns.resolves.toEqualTypeOf<
+      Schemas['ImageUploadTarget']
+    >();
+    expectTypeOf(images.add)
+      .parameter(0)
+      .toEqualTypeOf<Schemas['CreateApiImageBody']>();
+    expectTypeOf(images.add).returns.resolves.toEqualTypeOf<Schemas['Image']>();
   });
 });

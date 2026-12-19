@@ -1,3 +1,4 @@
+import { Automations } from './automations';
 import { Brands } from './brands';
 import { Campaigns } from './campaigns';
 import { Contacts } from './contacts';
@@ -10,6 +11,7 @@ import { Inboxes } from './inboxes';
 import { Messages } from './messages';
 import { Segments } from './segments';
 import { Templates } from './templates';
+import { Threads } from './threads';
 import { Topics } from './topics';
 import { Webhooks } from './webhooks';
 
@@ -57,6 +59,8 @@ export class Inboxjot {
   readonly webhooks = new Webhooks(this);
   readonly inboxes = new Inboxes(this);
   readonly messages = new Messages(this);
+  readonly threads = new Threads(this);
+  readonly automations = new Automations(this);
 
   constructor(options: InboxjotOptions = {}) {
     const runtime = globalThis as {

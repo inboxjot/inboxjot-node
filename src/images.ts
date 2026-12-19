@@ -12,8 +12,12 @@ export type UploadImageOptions = {
   file_name?: string;
 };
 
-type ImageContentType = components['schemas']['UploadUrlBody']['content_type'];
-type ImageUploadTarget = components['schemas']['ImageUploadTarget'];
+export type CreateImageUploadUrlOptions =
+  components['schemas']['UploadUrlBody'];
+export type ImageUploadTarget = components['schemas']['ImageUploadTarget'];
+export type AddImageOptions = components['schemas']['CreateApiImageBody'];
+
+type ImageContentType = CreateImageUploadUrlOptions['content_type'];
 
 export class Images {
   constructor(private readonly client: Inboxjot) {}
@@ -39,13 +43,9 @@ export class Images {
         : new Uint8Array(file);
     const contentType = getImageContentType(bytes);
 
-    const target = await this.client.request<ImageUploadTarget>(
-      'POST',
-      '/v1/images/presign',
-      {
-        ...requestOptions,
-        body: { content_type: contentType, size: bytes.byteLength },
-      }
+    const target = await this.createUploadUrl(
+      { content_type: contentType, size: bytes.byteLength },
+      requestOptions
     );
     await this.client.put(
       target.upload_url,
@@ -54,10 +54,21 @@ export class Images {
       requestOptions
     );
 
-    return this.client.request('POST', '/v1/images', {
-      ...requestOptions,
-      body: { key: target.key, file_name: fileName },
+    return this.add({ key: target.key, file_name: fileName }, requestOptions);
+  }
+
+  createUploadUrl(
+    body: CreateImageUploadUrlOptions,
+    options?: RequestOptions
+  ): Promise<ImageUploadTarget> {
+    return this.client.request('POST', '/v1/images/presign', {
+      ...options,
+      body,
     });
+  }
+
+  add(body: AddImageOptions, options?: RequestOptions): Promise<Image> {
+    return this.client.request('POST', '/v1/images', { ...options, body });
   }
 
   get(imageId: string, options?: RequestOptions): Promise<Image> {
