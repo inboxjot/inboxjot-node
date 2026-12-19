@@ -62,9 +62,18 @@ await inboxjot.campaigns.send(campaign.id, {
 const template = await inboxjot.templates.create({ name: 'Welcome', html });
 await inboxjot.templates.publish(template.id);
 await inboxjot.templates.delete(template.id);
+
+const key = await inboxjot.apiKeys.create({
+  name: 'Production',
+  permission: 'sending',
+});
+await inboxjot.apiKeys.roll(key.id, { old_key_expires_in: '24h' });
+await inboxjot.apiKeys.delete(key.id);
 ```
 
 Path ids come first, then the body or query, then the request options. `contacts.get`, `update` and `delete` take a contact id or the contact's email. Templates, topics and segments take their `alias`, such as `welcome-email`, anywhere the id goes.
+
+`apiKeys.create` and `apiKeys.roll` return the secret `long_token` once, so store it then. The full key is `prefix_short_token_long_token`.
 
 An image that is already online goes straight into the content as `<img src="https://…">`. To host a PNG, JPEG or GIF of up to 5 MB on Inboxjot, upload it:
 
@@ -119,7 +128,7 @@ do {
 
 ### Idempotency and Retries
 
-Every method takes request options as its last argument: `idempotencyKey`, `timeout`, `maxRetries` and `signal`.
+Every method takes request options as its last argument: `idempotencyKey`, `timeout`, `maxRetries` and `signal`. `apiKeys.create`, `apiKeys.roll` and `webhooks.rotateSecret` return a secret, so they take no `idempotencyKey`.
 
 ```ts
 await inboxjot.emails.send(email, { idempotencyKey: `welcome-${user.id}` });

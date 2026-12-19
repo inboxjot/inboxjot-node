@@ -2589,7 +2589,7 @@ export interface components {
             name: string;
             /** @description `full`, `sending`, `tracking` or `custom`. Defaults to `full`. A custom key can do only what its `scopes` allow. A tracking key is safe to use in a browser: it can only track events, for the contact in a user token your server signs. List `allowed_events` to limit which ones. */
             permission?: components["schemas"]["ApiKeyPermission"];
-            /** @description What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because an API key cannot manage API keys. */
+            /** @description What a `custom` key can do, such as `emails:write` or `contacts:read`. A write scope includes the read scope of the same resource. A custom key needs at least one scope, and the scopes cannot change later. `api_keys:write` is not allowed, because only a Full key can manage API keys. */
             scopes?: components["schemas"]["McpScope"][];
             /** @description The events a `tracking` key can send, up to 50. Leave it empty to allow any event. */
             allowed_events?: string[];
@@ -5786,7 +5786,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The caller is an API key, or the new key would have access the login lacks. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. Also when the new key would have access the login lacks, or would outlive the calling key or allow IP addresses that it does not. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -5802,7 +5802,7 @@ export interface operations {
                      * @example {
                      *       "name": "forbidden",
                      *       "status": 403,
-                     *       "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                     *       "message": "This key can only send email",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }
@@ -6270,7 +6270,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -6286,7 +6286,7 @@ export interface operations {
                      * @example {
                      *       "name": "forbidden",
                      *       "status": 403,
-                     *       "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                     *       "message": "This key can only send email",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }
@@ -6529,7 +6529,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The caller is an API key. Manage API keys in the dashboard or with a login that has `api_keys:write`. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. Also when the key to roll expires later than the calling key or allows IP addresses that it does not. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -6545,7 +6545,7 @@ export interface operations {
                      * @example {
                      *       "name": "forbidden",
                      *       "status": 403,
-                     *       "message": "An API key cannot create, roll or delete API keys. Use the dashboard or inboxjot login.",
+                     *       "message": "This key can only send email",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }
