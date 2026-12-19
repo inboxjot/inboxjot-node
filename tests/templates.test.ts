@@ -44,6 +44,25 @@ describe('Templates', () => {
     ]);
   });
 
+  it('sends an alias, clears it with null and takes it in place of the id', async () => {
+    const fetch = mockFetch(json({}), json({}));
+    const { templates } = createClient(fetch);
+
+    await templates.create({ name: 'Welcome', alias: 'welcome_email-v1.2' });
+    await templates.update('welcome_email-v1.2', { alias: null });
+
+    const created = readCall(fetch);
+    expect(JSON.parse(created.init.body as string)).toEqual({
+      name: 'Welcome',
+      alias: 'welcome_email-v1.2',
+    });
+    const updated = readCall(fetch, 1);
+    expect(updated.url).toBe(
+      'https://api.test/v1/templates/welcome_email-v1.2'
+    );
+    expect(JSON.parse(updated.init.body as string)).toEqual({ alias: null });
+  });
+
   it('sends If-Match and does not retry a stale update', async () => {
     const fetch = mockFetch(apiError(412, 'precondition_failed'));
     const { templates } = createClient(fetch);

@@ -64,7 +64,7 @@ await inboxjot.templates.publish(template.id);
 await inboxjot.templates.delete(template.id);
 ```
 
-Path ids come first, then the body or query, then the request options. `contacts.get`, `update` and `delete` take a contact id or the contact's email.
+Path ids come first, then the body or query, then the request options. `contacts.get`, `update` and `delete` take a contact id or the contact's email. Templates, topics and segments take their `alias`, such as `welcome-email`, anywhere the id goes.
 
 An image that is already online goes straight into the content as `<img src="https://…">`. To host a PNG, JPEG or GIF of up to 5 MB on Inboxjot, upload it:
 

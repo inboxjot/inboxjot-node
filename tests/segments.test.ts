@@ -11,9 +11,9 @@ describe('Segments', () => {
     const { segments } = createClient(fetch);
 
     await segments.list({ type: 'static' });
-    await segments.create({ name: 'Beta', type: 'static' });
+    await segments.create({ name: 'Beta', alias: 'beta', type: 'static' });
     await segments.get('seg_1');
-    await segments.update('seg_1', { name: 'Alpha' });
+    await segments.update('seg_1', { name: 'Alpha', alias: null });
     await segments.delete('seg_1');
     await segments.listMembers('seg_1', { query: 'riti' });
     await segments.addMembers('seg_1', { contact_ids: ['con_1'] });
