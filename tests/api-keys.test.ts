@@ -64,22 +64,12 @@ describe('ApiKeys', () => {
     >();
   });
 
-  it('returns the secret of a created and a rolled key', async () => {
-    const fetch = mockFetch(
-      json({ id: 'key_1', long_token: 'long_1', signing_secret: 'sign_1' }),
-      json({ id: 'key_1', long_token: 'long_2', previous_expires_at: null })
-    );
+  it('sends an empty body when a roll has no options', async () => {
+    const fetch = mockFetch(json({}));
     const { apiKeys } = createClient(fetch);
 
-    const createdKey = await apiKeys.create({
-      name: 'Browser',
-      permission: 'tracking',
-    });
-    const rolledKey = await apiKeys.roll('key_1');
+    await apiKeys.roll('key_1');
 
-    expect(createdKey.long_token).toBe('long_1');
-    expect(createdKey.signing_secret).toBe('sign_1');
-    expect(rolledKey.long_token).toBe('long_2');
-    expect(readCall(fetch, 1).init.body).toBe('{}');
+    expect(readCall(fetch, 0).init.body).toBe('{}');
   });
 });

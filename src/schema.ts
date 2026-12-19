@@ -5786,7 +5786,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write` or the access the new key would have. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. Also when the new key would have access the login lacks, or would outlive the calling key or allow IP addresses that it does not. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -6270,7 +6270,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write`. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -6529,7 +6529,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The API key is not a Full key or is limited to one domain, or the login lacks `api_keys:write`. */
+            /** @description The API key is not a Full key, is limited to one domain or is the old secret of a rolled key, or the login lacks `api_keys:write`. Also when the key to roll expires later than the calling key or allows IP addresses that it does not. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
