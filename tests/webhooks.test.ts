@@ -8,8 +8,8 @@ import {
 } from 'vite-plus/test';
 
 import { Inboxjot, verifyWebhook, WebhookVerificationError } from '../src';
-import type { components, WebhookEvent } from '../src';
-import { createClient, json, mockFetch, readRoutes } from './fetch';
+import type { components, RequestOptions, WebhookEvent } from '../src';
+import { createClient, json, mockFetch, readCall, readRoutes } from './fetch';
 
 type Schemas = components['schemas'];
 
@@ -53,7 +53,7 @@ async function sign(
 
 describe('Webhooks', () => {
   it('maps each method to its route', async () => {
-    const fetch = mockFetch(...Array.from({ length: 5 }, () => json({})));
+    const fetch = mockFetch(...Array.from({ length: 8 }, () => json({})));
     const { webhooks } = createClient(fetch);
 
     await webhooks.list({ per_page: 10 });
@@ -65,6 +65,9 @@ describe('Webhooks', () => {
     await webhooks.get('wh_1');
     await webhooks.update('wh_1', { status: 'disabled' });
     await webhooks.delete('wh_1');
+    await webhooks.getSecret('wh_1');
+    await webhooks.rotateSecret('wh_1');
+    await webhooks.sendTest('wh_1', { idempotencyKey: 'key-1' });
 
     expect(readRoutes(fetch)).toEqual([
       'GET https://api.test/v1/webhooks?per_page=10',
@@ -72,7 +75,11 @@ describe('Webhooks', () => {
       'GET https://api.test/v1/webhooks/wh_1',
       'PATCH https://api.test/v1/webhooks/wh_1',
       'DELETE https://api.test/v1/webhooks/wh_1',
+      'GET https://api.test/v1/webhooks/wh_1/secret',
+      'POST https://api.test/v1/webhooks/wh_1/secret',
+      'POST https://api.test/v1/webhooks/wh_1/test',
     ]);
+    expect(readCall(fetch, 7).init.headers['Idempotency-Key']).toBe('key-1');
   });
 
   it('takes its types from the spec', () => {
@@ -98,6 +105,18 @@ describe('Webhooks', () => {
     >();
     expectTypeOf(webhooks.delete).returns.resolves.toEqualTypeOf<
       Schemas['StatusOk']
+    >();
+    expectTypeOf(webhooks.getSecret).returns.resolves.toEqualTypeOf<
+      Schemas['SecretResponse']
+    >();
+    expectTypeOf(webhooks.rotateSecret)
+      .parameter(1)
+      .toEqualTypeOf<Omit<RequestOptions, 'idempotencyKey'> | undefined>();
+    expectTypeOf(webhooks.rotateSecret).returns.resolves.toEqualTypeOf<
+      Schemas['SecretResponse']
+    >();
+    expectTypeOf(webhooks.sendTest).returns.resolves.toEqualTypeOf<
+      Schemas['DeliveryIdResponse']
     >();
   });
 

@@ -1,18 +1,26 @@
+import { ApiKeys } from './api-keys';
 import { Automations } from './automations';
 import { Brands } from './brands';
 import { Campaigns } from './campaigns';
+import { ContactImports } from './contact-imports';
+import { ContactProperties } from './contact-properties';
 import { Contacts } from './contacts';
 import { Domains } from './domains';
 import { Emails } from './emails';
 import { InboxjotConnectionError, InboxjotError, readError } from './errors';
 import { Events } from './events';
+import { Exports } from './exports';
 import { Images } from './images';
 import { Inboxes } from './inboxes';
+import { Logs } from './logs';
 import { Messages } from './messages';
 import { Segments } from './segments';
+import { Stats } from './stats';
+import { Suppressions } from './suppressions';
 import { Templates } from './templates';
 import { Threads } from './threads';
 import { Topics } from './topics';
+import { WebhookDeliveries } from './webhook-deliveries';
 import { Webhooks } from './webhooks';
 
 export type InboxjotOptions = {
@@ -61,6 +69,14 @@ export class Inboxjot {
   readonly messages = new Messages(this);
   readonly threads = new Threads(this);
   readonly automations = new Automations(this);
+  readonly apiKeys = new ApiKeys(this);
+  readonly contactImports = new ContactImports(this);
+  readonly contactProperties = new ContactProperties(this);
+  readonly exports = new Exports(this);
+  readonly logs = new Logs(this);
+  readonly stats = new Stats(this);
+  readonly suppressions = new Suppressions(this);
+  readonly webhookDeliveries = new WebhookDeliveries(this);
 
   constructor(options: InboxjotOptions = {}) {
     const runtime = globalThis as {

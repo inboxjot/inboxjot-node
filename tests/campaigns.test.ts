@@ -7,7 +7,7 @@ type Schemas = components['schemas'];
 
 describe('Campaigns', () => {
   it('maps each method to its route', async () => {
-    const fetch = mockFetch(...Array.from({ length: 14 }, () => json({})));
+    const fetch = mockFetch(...Array.from({ length: 18 }, () => json({})));
     const { campaigns } = createClient(fetch);
 
     await campaigns.list({ status: 'draft', per_page: 10 });
@@ -24,6 +24,14 @@ describe('Campaigns', () => {
     await campaigns.getVersion('cmp_1', 'ver 1');
     await campaigns.updateVersion('cmp_1', 'ver_1', { name: null });
     await campaigns.restoreVersion('cmp_1', 'ver_1');
+    await campaigns.pause('cmp_1');
+    await campaigns.resume('cmp_1', { idempotencyKey: 'key-1' });
+    await campaigns.getAbTest('cmp_1');
+    await campaigns.pickAbTestWinner(
+      'cmp_1',
+      { variant: 'b' },
+      { idempotencyKey: 'key-2' }
+    );
 
     expect(readRoutes(fetch)).toEqual([
       'GET https://api.test/v1/campaigns?status=draft&per_page=10',
@@ -40,8 +48,17 @@ describe('Campaigns', () => {
       'GET https://api.test/v1/campaigns/cmp_1/versions/ver%201',
       'PATCH https://api.test/v1/campaigns/cmp_1/versions/ver_1',
       'POST https://api.test/v1/campaigns/cmp_1/versions/ver_1/restore',
+      'POST https://api.test/v1/campaigns/cmp_1/pause',
+      'POST https://api.test/v1/campaigns/cmp_1/resume',
+      'GET https://api.test/v1/campaigns/cmp_1/ab-test',
+      'POST https://api.test/v1/campaigns/cmp_1/ab-test/winner',
     ]);
     expect(readCall(fetch, 5).init.body).toBe('{}');
+    expect(readCall(fetch, 15).init.headers['Idempotency-Key']).toBe('key-1');
+    expect(readCall(fetch, 17).init.headers['Idempotency-Key']).toBe('key-2');
+    expect(readCall(fetch, 17).init.body).toBe(
+      JSON.stringify({ variant: 'b' })
+    );
   });
 
   it('takes its types from the spec', () => {
@@ -75,6 +92,21 @@ describe('Campaigns', () => {
       .parameter(2)
       .toEqualTypeOf<Schemas['NameVersionBody']>();
     expectTypeOf(campaigns.restoreVersion).returns.resolves.toEqualTypeOf<
+      Schemas['PublicCampaignDetail']
+    >();
+    expectTypeOf(campaigns.pause).returns.resolves.toEqualTypeOf<
+      Schemas['PublicCampaignDetail']
+    >();
+    expectTypeOf(campaigns.resume).returns.resolves.toEqualTypeOf<
+      Schemas['PublicCampaignDetail']
+    >();
+    expectTypeOf(campaigns.getAbTest).returns.resolves.toEqualTypeOf<
+      Schemas['AbReport']
+    >();
+    expectTypeOf(campaigns.pickAbTestWinner)
+      .parameter(1)
+      .toEqualTypeOf<Schemas['WinnerBody']>();
+    expectTypeOf(campaigns.pickAbTestWinner).returns.resolves.toEqualTypeOf<
       Schemas['PublicCampaignDetail']
     >();
   });

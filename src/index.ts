@@ -15,6 +15,14 @@ export * from './inboxes';
 export * from './messages';
 export * from './threads';
 export * from './automations';
+export * from './api-keys';
+export * from './contact-imports';
+export * from './contact-properties';
+export * from './exports';
+export * from './logs';
+export * from './stats';
+export * from './suppressions';
+export * from './webhook-deliveries';
 
 export {
   InboxjotConnectionError,

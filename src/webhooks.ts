@@ -34,6 +34,9 @@ export type UpdateWebhookOptions = components['schemas']['EndpointChangesBody'];
 export type UpdateWebhookResponse =
   components['schemas']['PublicWebhookEndpoint'];
 export type DeleteWebhookResponse = components['schemas']['StatusOk'];
+export type WebhookSecret = components['schemas']['SecretResponse'];
+export type SendWebhookTestResponse =
+  components['schemas']['DeliveryIdResponse'];
 
 const TOLERANCE_SECONDS = 300;
 
@@ -77,6 +80,33 @@ export class Webhooks {
     const path = `/v1/webhooks/${encodeURIComponent(endpointId)}`;
 
     return this.client.request('DELETE', path, options);
+  }
+
+  getSecret(
+    endpointId: string,
+    options?: RequestOptions
+  ): Promise<WebhookSecret> {
+    const path = `/v1/webhooks/${encodeURIComponent(endpointId)}/secret`;
+
+    return this.client.request('GET', path, options);
+  }
+
+  rotateSecret(
+    endpointId: string,
+    options?: Omit<RequestOptions, 'idempotencyKey'>
+  ): Promise<WebhookSecret> {
+    const path = `/v1/webhooks/${encodeURIComponent(endpointId)}/secret`;
+
+    return this.client.request('POST', path, options);
+  }
+
+  sendTest(
+    endpointId: string,
+    options?: RequestOptions
+  ): Promise<SendWebhookTestResponse> {
+    const path = `/v1/webhooks/${encodeURIComponent(endpointId)}/test`;
+
+    return this.client.request('POST', path, options);
   }
 
   verify(options: VerifyWebhookOptions): Promise<WebhookEvent> {
