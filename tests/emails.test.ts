@@ -46,7 +46,7 @@ describe('Emails', () => {
   });
 
   it('maps each method to its route', async () => {
-    const replies = Array.from({ length: 7 }, () => json({}));
+    const replies = Array.from({ length: 8 }, () => json({}));
     const fetch = mockFetch(...replies);
     const inboxjot = createClient(fetch);
 
@@ -59,6 +59,7 @@ describe('Emails', () => {
       scheduled_at: '2026-10-20T09:00:00Z',
     });
     await inboxjot.emails.cancel('em_1');
+    await inboxjot.emails.listEvents('em_1');
     await inboxjot.emails.listAttachments('em_1');
     await inboxjot.emails.getAttachment('em_1', 'att 1');
 
@@ -68,6 +69,7 @@ describe('Emails', () => {
       'GET https://api.test/v1/emails/em_1',
       'PATCH https://api.test/v1/emails/em_1',
       'POST https://api.test/v1/emails/em_1/cancel',
+      'GET https://api.test/v1/emails/em_1/events',
       'GET https://api.test/v1/emails/em_1/attachments',
       'GET https://api.test/v1/emails/em_1/attachments/att%201',
     ]);
@@ -115,6 +117,9 @@ describe('Emails', () => {
     expectTypeOf(emails.update)
       .parameter(1)
       .toEqualTypeOf<Schemas['RescheduleBody']>();
+    expectTypeOf(emails.listEvents).returns.resolves.toEqualTypeOf<
+      Schemas['EmailEventList']
+    >();
     expectTypeOf(emails.listAttachments).returns.resolves.toEqualTypeOf<
       Schemas['AttachmentList']
     >();

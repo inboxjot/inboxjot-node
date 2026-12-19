@@ -15,6 +15,8 @@ export type UpdateEmailResponse = components['schemas']['RescheduledEmail'];
 export type CancelEmailResponse = components['schemas']['CanceledEmail'];
 export type Attachment = components['schemas']['AttachmentResponse'];
 export type AttachmentList = components['schemas']['AttachmentList'];
+export type EmailEvent = components['schemas']['TimelineEvent'];
+export type EmailEventList = components['schemas']['EmailEventList'];
 
 export class Emails {
   constructor(private readonly client: Inboxjot) {}
@@ -66,6 +68,15 @@ export class Emails {
     const path = `/v1/emails/${encodeURIComponent(emailId)}/cancel`;
 
     return this.client.request('POST', path, options);
+  }
+
+  listEvents(
+    emailId: string,
+    options?: RequestOptions
+  ): Promise<EmailEventList> {
+    const path = `/v1/emails/${encodeURIComponent(emailId)}/events`;
+
+    return this.client.request('GET', path, options);
   }
 
   listAttachments(

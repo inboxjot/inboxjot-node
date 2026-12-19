@@ -3085,7 +3085,7 @@ export interface components {
             id: string;
             /** @description What the export holds: `contacts`, `emails`, `suppressions`, `logs`, `audit_events`, `webhook_deliveries`, `analytics` or `messages`. */
             kind: string;
-            /** @description `queued`, `exporting`, `completed` or `failed`. */
+            /** @description `queued`, `exporting`, `completed`, `failed` or `expired`. An expired export is past its retention period and its file is deleted. */
             status: string;
             /** @description The name of the file. */
             file_name: string;
@@ -31045,7 +31045,7 @@ export interface operations {
                      *           "details": "550 5.1.1 The mailbox does not exist",
                      *           "source": "api",
                      *           "creator_name": null,
-                     *           "source_email_id": "em_06d2mfk8r4hs2wq9zc5ty",
+                     *           "source_email_id": "eml_06d2mfk8r4hs2wq9zc5ty",
                      *           "created_at": "2026-10-14T08:30:00.000Z"
                      *         }
                      *       ],

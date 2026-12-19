@@ -25,6 +25,9 @@ export type CreateCampaignVersionOptions =
   components['schemas']['SaveVersionBody'];
 export type UpdateCampaignVersionOptions =
   components['schemas']['NameVersionBody'];
+export type CampaignAbTest = components['schemas']['AbReport'];
+export type PickCampaignAbTestWinnerOptions =
+  components['schemas']['WinnerBody'];
 
 export class Campaigns {
   constructor(private readonly client: Inboxjot) {}
@@ -80,6 +83,18 @@ export class Campaigns {
 
   cancel(campaignId: string, options?: RequestOptions): Promise<Campaign> {
     const path = `/v1/campaigns/${encodeURIComponent(campaignId)}/cancel`;
+
+    return this.client.request('POST', path, options);
+  }
+
+  pause(campaignId: string, options?: RequestOptions): Promise<Campaign> {
+    const path = `/v1/campaigns/${encodeURIComponent(campaignId)}/pause`;
+
+    return this.client.request('POST', path, options);
+  }
+
+  resume(campaignId: string, options?: RequestOptions): Promise<Campaign> {
+    const path = `/v1/campaigns/${encodeURIComponent(campaignId)}/resume`;
 
     return this.client.request('POST', path, options);
   }
@@ -146,5 +161,27 @@ export class Campaigns {
     const path = `${basePath}/versions/${encodeURIComponent(versionId)}/restore`;
 
     return this.client.request('POST', path, options);
+  }
+
+  getAbTest(
+    campaignId: string,
+    options?: RequestOptions
+  ): Promise<CampaignAbTest> {
+    const path = `/v1/campaigns/${encodeURIComponent(campaignId)}/ab-test`;
+
+    return this.client.request('GET', path, options);
+  }
+
+  pickAbTestWinner(
+    campaignId: string,
+    body: PickCampaignAbTestWinnerOptions,
+    options?: RequestOptions
+  ): Promise<Campaign> {
+    const basePath = `/v1/campaigns/${encodeURIComponent(campaignId)}`;
+
+    return this.client.request('POST', `${basePath}/ab-test/winner`, {
+      ...options,
+      body,
+    });
   }
 }

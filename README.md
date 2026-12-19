@@ -77,7 +77,7 @@ const image = await inboxjot.images.upload({
 
 `images.upload` runs three steps. To send the file yourself, call `images.createUploadUrl`, `PUT` the file to its `upload_url`, then call `images.add` with its `key`.
 
-The client covers the whole public API: `emails`, `contacts`, `events`, `campaigns`, `templates`, `domains`, `images`, `segments`, `topics`, `brands`, `webhooks`, `inboxes`, `messages`, `threads` and `automations`. The [API reference](https://inboxjot.com/docs) lists every endpoint and field.
+The client covers the whole public API: `emails`, `contacts`, `events`, `campaigns`, `templates`, `domains`, `images`, `segments`, `topics`, `brands`, `webhooks`, `inboxes`, `messages`, `threads`, `automations`, `apiKeys`, `contactImports`, `contactProperties`, `exports`, `logs`, `stats`, `suppressions` and `webhookDeliveries`. The [API reference](https://inboxjot.com/docs) lists every endpoint and field.
 
 ### Receive Email
 
