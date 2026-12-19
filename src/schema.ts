@@ -1463,13 +1463,13 @@ export interface components {
             content?: {
                 [key: string]: unknown;
             } | null;
-            /** @description A template to start from. Send `null` to unlink it. It must exist. */
+            /** @description A template to start from, by id or alias. Send `null` to unlink it. It must exist. */
             template_id?: string | null;
-            /** @description The segments to send to, up to 50. Each one must exist. */
+            /** @description The segments to send to, up to 50, each by id or alias. Each one must exist. */
             include_segment_ids?: string[] | null;
-            /** @description The segments to leave out, up to 50. */
+            /** @description The segments to leave out, up to 50, each by id or alias. */
             exclude_segment_ids?: string[] | null;
-            /** @description The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic. */
+            /** @description The topic the campaign is about, by id or alias. Only contacts subscribed to it get the campaign. Defaults to the default topic. */
             topic_id?: string | null;
             ab_test?: components["schemas"]["AbTestInput"] | null;
             utm?: components["schemas"]["UtmInput"] | null;
@@ -1663,6 +1663,8 @@ export interface components {
         ApiTemplateBody: components["schemas"]["EmailSourceInput"] & {
             /** @description The template name, 1 to 200 characters. */
             name?: string | null;
+            /** @description A readable name to use in place of the template id, such as `welcome-email`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the templates of the workspace. Send `null` to clear it. */
+            alias?: string | null;
             /** @description The default from address, up to 320 characters. */
             from?: string | null;
             /** @description The default reply-to address. Send `null` to clear it. */
@@ -2368,7 +2370,7 @@ export interface components {
         };
         ContactExportFilters: {
             status?: components["schemas"]["ContactStatus"] | null;
-            /** @description Export only the contacts in this segment. */
+            /** @description Export only the contacts in this segment, by id or alias. */
             segment_id?: string | null;
             /** @description Export only the contacts that match this text, up to 200 characters. */
             query?: string | null;
@@ -2557,7 +2559,7 @@ export interface components {
             } | null;
             /** @description A new contact is subscribed. Send `false` to unsubscribe the contact from all email. Leave it out to keep the status of an existing contact. */
             subscribed?: boolean | null;
-            /** @description Static segments to add the contact to, up to 50. Each one must exist. */
+            /** @description Static segments to add the contact to, up to 50, each by id or alias. Each one must exist. */
             segment_ids?: string[] | null;
         };
         CreateDomainBody: {
@@ -4240,6 +4242,8 @@ export interface components {
             id: string;
             /** @description The segment name. */
             name: string;
+            /** @description The alias, a readable name that works in place of the id. `null` when it has none. */
+            alias: string | null;
             /** @description The description. */
             description: string | null;
             /** @description `static` or `dynamic`. */
@@ -4271,6 +4275,8 @@ export interface components {
             id: string;
             /** @description The segment name. */
             name: string;
+            /** @description The alias, a readable name that works in place of the id. `null` when it has none. */
+            alias: string | null;
             /** @description The description. */
             description: string | null;
             /** @description `static` or `dynamic`. */
@@ -4314,6 +4320,8 @@ export interface components {
             id: string;
             /** @description The template name. */
             name: string;
+            /** @description The alias, a readable name that works in place of the id. `null` when it has none. */
+            alias: string | null;
             /** @description The default from address. */
             from: string;
             /** @description The default reply-to address. */
@@ -4352,6 +4360,8 @@ export interface components {
             id: string;
             /** @description The name. */
             name: string;
+            /** @description The alias, a readable name that works in place of the id. `null` when it has none. */
+            alias: string | null;
             /** @description The from address. */
             from: string;
             /** @description The subject. */
@@ -4388,6 +4398,8 @@ export interface components {
             brand_id: string | null;
             /** @description The topic name. */
             name: string;
+            /** @description The alias, a readable name that works in place of the id. `null` when it has none. */
+            alias: string | null;
             /** @description Shown on the preference page. */
             description: string | null;
             /** @description Whether a new contact is subscribed until they choose. */
@@ -4598,6 +4610,8 @@ export interface components {
         SegmentInput: {
             /** @description The segment name, 1 to 100 characters. */
             name: string;
+            /** @description A readable name to use in place of the segment id, such as `customers`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the segments of the workspace. */
+            alias?: string | null;
             /** @description A description, up to 500 characters. */
             description?: string | null;
             /** @description `static` or `dynamic`. */
@@ -4736,9 +4750,9 @@ export interface components {
             mapping: {
                 [key: string]: string | null;
             };
-            /** @description A static segment id. The import adds each contact to it. */
+            /** @description A static segment, by id or alias. The import adds each contact to it. */
             segment_id?: string | null;
-            /** @description A topic id. The import subscribes each contact to it. */
+            /** @description A topic, by id or alias. The import subscribes each contact to it. */
             topic_id?: string | null;
             /** @description Set to `true` to confirm that the contacts agreed to get the topic. Needed with `topic_id`. */
             topic_consent?: boolean | null;
@@ -4858,7 +4872,7 @@ export interface components {
         /** @enum {string} */
         SuppressionSource: "user" | "api" | "dashboard";
         TemplateRef: {
-            /** @description The template id, such as `tpl_06d2mfk8r1az4hb7cv5ke`. */
+            /** @description The template id, such as `tpl_06d2mfk8r1az4hb7cv5ke`, or its alias, such as `welcome-email`. */
             id: string;
             /** @description Values for the template variables, such as `{ "first_name": "Ada" }`. They fill the subject, preheader and content. */
             variables?: {
@@ -4955,7 +4969,7 @@ export interface components {
         /** @enum {string} */
         TopicAction: "subscribe" | "unsubscribe";
         TopicChoice: {
-            /** @description The topic id. The topic must exist. */
+            /** @description The topic id or alias. The topic must exist. */
             id: string;
             /** @description `subscribed` or `unsubscribed`. */
             status: components["schemas"]["TopicChoiceStatus"];
@@ -4982,6 +4996,8 @@ export interface components {
         TopicInput: {
             /** @description The topic name, 1 to 100 characters. */
             name?: string | null;
+            /** @description A readable name to use in place of the topic id, such as `product-updates`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the topics of the workspace. Send `null` to clear it. */
+            alias?: string | null;
             /** @description Shown on the preference page, up to 500 characters. */
             description?: string | null;
             /** @description Whether a new contact is subscribed to the topic until they choose. */
@@ -5045,7 +5061,7 @@ export interface components {
             } | null;
             /** @description `true` subscribes the contact. `false` unsubscribes the contact from all email. */
             subscribed?: boolean | null;
-            /** @description The static segments the contact belongs to, up to 50. The contact joins the ones in the list and leaves the static segments that are not in it. Leave it out to keep the segments as they are. */
+            /** @description The static segments the contact belongs to, up to 50, each by id or alias. The contact joins the ones in the list and leaves the static segments that are not in it. Leave it out to keep the segments as they are. */
             segment_ids?: string[] | null;
         };
         UpdateInboundMessageBody: {
@@ -5083,6 +5099,8 @@ export interface components {
         UpdateSegmentBody: {
             /** @description The segment name, 1 to 100 characters. */
             name?: string | null;
+            /** @description A readable name to use in place of the segment id, such as `customers`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the segments of the workspace. Send `null` to clear it. */
+            alias?: string | null;
             /** @description A description. Send `null` to clear it. */
             description?: string | null;
             conditions?: components["schemas"]["Conditions"] | null;
@@ -14829,7 +14847,7 @@ export interface operations {
                 /** @description `subscribed`, `pending` or `unsubscribed`. */
                 status?: components["schemas"]["ContactStatus"];
                 /**
-                 * @description Keeps the contacts in this segment.
+                 * @description Keeps the contacts in this segment, by id or alias.
                  * @example seg_…
                  */
                 segment_id?: string;
@@ -18360,7 +18378,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, or the request comes from outside the key’s IP allowlist. */
+            /** @description The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, the request comes from outside the key’s IP allowlist, or an email from the shared sender has another from address or a recipient other than the account email of the key’s creator and inboxjot.dev test addresses. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -18480,7 +18498,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The key made too many requests, or the workspace reached its daily sending limit. Wait for the seconds in the Retry-After header. */
+            /** @description The key made too many requests, the workspace reached its daily sending limit, or the shared sender reached its 100 emails a day. Wait for the seconds in the Retry-After header. */
             429: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -18657,7 +18675,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, or the request comes from outside the key’s IP allowlist. */
+            /** @description The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, the request comes from outside the key’s IP allowlist, or an email from the shared sender has another from address or a recipient other than the account email of the key’s creator and inboxjot.dev test addresses. */
             403: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -18777,7 +18795,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description The key made too many requests, or the workspace reached its daily sending limit. Wait for the seconds in the Retry-After header. */
+            /** @description The key made too many requests, the workspace reached its daily sending limit, or the shared sender reached its 100 emails a day. Wait for the seconds in the Retry-After header. */
             429: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -28620,6 +28638,7 @@ export interface operations {
                      *         {
                      *           "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                      *           "name": "Engaged customers",
+                     *           "alias": "engaged-customers",
                      *           "description": null,
                      *           "type": "dynamic",
                      *           "contact_count": 1204,
@@ -28793,6 +28812,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "name": "Engaged customers",
+                 *       "alias": "engaged-customers",
                  *       "type": "dynamic",
                  *       "conditions": {
                  *         "match": "all",
@@ -28831,6 +28851,7 @@ export interface operations {
                      * @example {
                      *       "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                      *       "name": "Engaged customers",
+                     *       "alias": "engaged-customers",
                      *       "description": null,
                      *       "type": "dynamic",
                      *       "conditions": {
@@ -28934,7 +28955,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another segment already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -29100,7 +29121,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -29122,6 +29143,7 @@ export interface operations {
                      * @example {
                      *       "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                      *       "name": "Engaged customers",
+                     *       "alias": "engaged-customers",
                      *       "description": null,
                      *       "type": "dynamic",
                      *       "conditions": {
@@ -29322,7 +29344,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -29349,7 +29371,7 @@ export interface operations {
                     "application/json": components["schemas"]["StatusOk"];
                 };
             };
-            /** @description A parameter is missing or invalid, or the Idempotency-Key header is not valid. */
+            /** @description A campaign that is not sent yet, another segment or an automation uses the segment, or the Idempotency-Key header is not valid. */
             400: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -29363,9 +29385,9 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "name": "invalid_idempotency_key",
+                     *       "name": "validation_error",
                      *       "status": 400,
-                     *       "message": "Idempotency-Key must be 1 to 256 printable ASCII characters",
+                     *       "message": "Automations use this segment. Remove it from them first.",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }
@@ -29566,7 +29588,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -29598,6 +29620,7 @@ export interface operations {
                      * @example {
                      *       "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                      *       "name": "Engaged Pro customers",
+                     *       "alias": "engaged-customers",
                      *       "description": null,
                      *       "type": "dynamic",
                      *       "conditions": {
@@ -29725,7 +29748,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another segment already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -29906,7 +29929,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -30117,7 +30140,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -30425,7 +30448,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The segment id. */
+                /** @description The segment id or alias. */
                 segment_id: string;
             };
             cookie?: never;
@@ -31750,6 +31773,7 @@ export interface operations {
                      *         {
                      *           "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *           "name": "Welcome",
+                     *           "alias": "welcome-email",
                      *           "from": "Acme <hello@acme.dev>",
                      *           "subject": "Welcome to Acme, {{first_name}}",
                      *           "preheader": "Here is how to get started",
@@ -31930,6 +31954,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "name": "Welcome",
+                 *       "alias": "welcome-email",
                  *       "from": "Acme <hello@acme.dev>",
                  *       "subject": "Welcome to Acme, {{first_name}}",
                  *       "html": "<h1>Welcome, {{first_name}}</h1><p>Here is how to get started.</p>"
@@ -31957,6 +31982,7 @@ export interface operations {
                      * @example {
                      *       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *       "name": "Welcome",
+                     *       "alias": "welcome-email",
                      *       "from": "Acme <hello@acme.dev>",
                      *       "reply_to": null,
                      *       "subject": "Welcome to Acme, {{first_name}}",
@@ -32076,7 +32102,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another template already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -32242,7 +32268,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -32266,6 +32292,7 @@ export interface operations {
                      * @example {
                      *       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *       "name": "Welcome",
+                     *       "alias": "welcome-email",
                      *       "from": "Acme <hello@acme.dev>",
                      *       "reply_to": null,
                      *       "subject": "Welcome to Acme, {{first_name}}",
@@ -32458,7 +32485,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -32704,7 +32731,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -32738,6 +32765,7 @@ export interface operations {
                      * @example {
                      *       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *       "name": "Welcome",
+                     *       "alias": "welcome-email",
                      *       "from": "Acme <hello@acme.dev>",
                      *       "reply_to": null,
                      *       "subject": "Welcome aboard, {{first_name}}",
@@ -32857,7 +32885,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another template already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -33050,7 +33078,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -33075,6 +33103,7 @@ export interface operations {
                      * @example {
                      *       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *       "name": "Welcome",
+                     *       "alias": "welcome-email",
                      *       "from": "Acme <hello@acme.dev>",
                      *       "reply_to": null,
                      *       "subject": "Welcome to Acme, {{first_name}}",
@@ -33322,7 +33351,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -33539,7 +33568,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
             };
             cookie?: never;
@@ -33852,7 +33881,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
                 /** @description The version id. */
                 version_id: string;
@@ -34074,7 +34103,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
                 /** @description The version id. */
                 version_id: string;
@@ -34392,7 +34421,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The template id. */
+                /** @description The template id or alias. */
                 template_id: string;
                 /** @description The version id. */
                 version_id: string;
@@ -34419,6 +34448,7 @@ export interface operations {
                      * @example {
                      *       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                      *       "name": "Welcome",
+                     *       "alias": "welcome-email",
                      *       "from": "Acme <hello@acme.dev>",
                      *       "reply_to": null,
                      *       "subject": "Welcome to Acme, {{first_name}}",
@@ -35130,6 +35160,7 @@ export interface operations {
                      *         {
                      *           "id": "top_06d2mfk8r6pn2tc8yw3hd",
                      *           "name": "Product updates",
+                     *           "alias": "product-updates",
                      *           "description": "New features, once a month.",
                      *           "default_subscribed": true,
                      *           "visibility": "public",
@@ -35312,6 +35343,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "name": "Product updates",
+                 *       "alias": "product-updates",
                  *       "description": "New features, once a month.",
                  *       "default_subscribed": true
                  *     }
@@ -35336,6 +35368,7 @@ export interface operations {
                      * @example {
                      *       "id": "top_06d2mfk8r6pn2tc8yw3hd",
                      *       "name": "Product updates",
+                     *       "alias": "product-updates",
                      *       "description": "New features, once a month.",
                      *       "default_subscribed": true,
                      *       "visibility": "public",
@@ -35434,7 +35467,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another topic already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -35600,7 +35633,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The topic id. */
+                /** @description The topic id or alias. */
                 topic_id: string;
             };
             cookie?: never;
@@ -35622,6 +35655,7 @@ export interface operations {
                      * @example {
                      *       "id": "top_06d2mfk8r6pn2tc8yw3hd",
                      *       "name": "Product updates",
+                     *       "alias": "product-updates",
                      *       "description": "New features, once a month.",
                      *       "default_subscribed": true,
                      *       "visibility": "public",
@@ -35817,7 +35851,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The topic id. */
+                /** @description The topic id or alias. */
                 topic_id: string;
             };
             cookie?: never;
@@ -36061,7 +36095,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                /** @description The topic id. */
+                /** @description The topic id or alias. */
                 topic_id: string;
             };
             cookie?: never;
@@ -36093,6 +36127,7 @@ export interface operations {
                      * @example {
                      *       "id": "top_06d2mfk8r6pn2tc8yw3hd",
                      *       "name": "Product updates",
+                     *       "alias": "product-updates",
                      *       "description": "New features, once a month.",
                      *       "default_subscribed": true,
                      *       "visibility": "private",
@@ -36215,7 +36250,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            /** @description Another topic already uses this alias. */
             409: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];

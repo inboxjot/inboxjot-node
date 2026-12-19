@@ -14617,7 +14617,7 @@
           {
             "name": "segment_id",
             "in": "query",
-            "description": "Keeps the contacts in this segment.",
+            "description": "Keeps the contacts in this segment, by id or alias.",
             "required": false,
             "schema": {
               "type": "string"
@@ -20130,7 +20130,7 @@
             }
           },
           "403": {
-            "description": "The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, or the request comes from outside the key’s IP allowlist.",
+            "description": "The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, the request comes from outside the key’s IP allowlist, or an email from the shared sender has another from address or a recipient other than the account email of the key’s creator and inboxjot.dev test addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20315,7 +20315,7 @@
             }
           },
           "429": {
-            "description": "The key made too many requests, or the workspace reached its daily sending limit. Wait for the seconds in the Retry-After header.",
+            "description": "The key made too many requests, the workspace reached its daily sending limit, or the shared sender reached its 100 emails a day. Wait for the seconds in the Retry-After header.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20592,7 +20592,7 @@
             }
           },
           "403": {
-            "description": "The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, or the request comes from outside the key’s IP allowlist.",
+            "description": "The from domain is not added or not verified, the key is limited to another domain, every recipient is on the suppression list, sending is paused for the workspace, the request comes from outside the key’s IP allowlist, or an email from the shared sender has another from address or a recipient other than the account email of the key’s creator and inboxjot.dev test addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20777,7 +20777,7 @@
             }
           },
           "429": {
-            "description": "The key made too many requests, or the workspace reached its daily sending limit. Wait for the seconds in the Retry-After header.",
+            "description": "The key made too many requests, the workspace reached its daily sending limit, or the shared sender reached its 100 emails a day. Wait for the seconds in the Retry-After header.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36323,6 +36323,7 @@
                     {
                       "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                       "name": "Engaged customers",
+                      "alias": "engaged-customers",
                       "description": null,
                       "type": "dynamic",
                       "contact_count": 1204,
@@ -36608,6 +36609,7 @@
               },
               "example": {
                 "name": "Engaged customers",
+                "alias": "engaged-customers",
                 "type": "dynamic",
                 "conditions": {
                   "match": "all",
@@ -36640,6 +36642,7 @@
                 "example": {
                   "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                   "name": "Engaged customers",
+                  "alias": "engaged-customers",
                   "description": null,
                   "type": "dynamic",
                   "conditions": {
@@ -36802,7 +36805,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another segment already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37071,7 +37074,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -37091,6 +37094,7 @@
                 "example": {
                   "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                   "name": "Engaged customers",
+                  "alias": "engaged-customers",
                   "description": null,
                   "type": "dynamic",
                   "conditions": {
@@ -37406,7 +37410,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -37461,16 +37465,16 @@
             }
           },
           "400": {
-            "description": "A parameter is missing or invalid, or the Idempotency-Key header is not valid.",
+            "description": "A campaign that is not sent yet, another segment or an automation uses the segment, or the Idempotency-Key header is not valid.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
                 },
                 "example": {
-                  "name": "invalid_idempotency_key",
+                  "name": "validation_error",
                   "status": 400,
-                  "message": "Idempotency-Key must be 1 to 256 printable ASCII characters",
+                  "message": "Automations use this segment. Remove it from them first.",
                   "errors": [],
                   "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                 }
@@ -37802,7 +37806,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -37846,6 +37850,7 @@
                 "example": {
                   "id": "seg_06d2mfk8r2kd7fq4mx9ab",
                   "name": "Engaged Pro customers",
+                  "alias": "engaged-customers",
                   "description": null,
                   "type": "dynamic",
                   "conditions": {
@@ -38045,7 +38050,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another segment already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38314,7 +38319,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -38680,7 +38685,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -39170,7 +39175,7 @@
           {
             "name": "segment_id",
             "in": "path",
-            "description": "The segment id.",
+            "description": "The segment id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -41312,6 +41317,7 @@
                     {
                       "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                       "name": "Welcome",
+                      "alias": "welcome-email",
                       "from": "Acme <hello@acme.dev>",
                       "subject": "Welcome to Acme, {{first_name}}",
                       "preheader": "Here is how to get started",
@@ -41604,6 +41610,7 @@
               },
               "example": {
                 "name": "Welcome",
+                "alias": "welcome-email",
                 "from": "Acme <hello@acme.dev>",
                 "subject": "Welcome to Acme, {{first_name}}",
                 "html": "<h1>Welcome, {{first_name}}</h1><p>Here is how to get started.</p>"
@@ -41649,6 +41656,7 @@
                 "example": {
                   "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                   "name": "Welcome",
+                  "alias": "welcome-email",
                   "from": "Acme <hello@acme.dev>",
                   "reply_to": null,
                   "subject": "Welcome to Acme, {{first_name}}",
@@ -41820,7 +41828,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another template already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42089,7 +42097,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -42132,6 +42140,7 @@
                 "example": {
                   "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                   "name": "Welcome",
+                  "alias": "welcome-email",
                   "from": "Acme <hello@acme.dev>",
                   "reply_to": null,
                   "subject": "Welcome to Acme, {{first_name}}",
@@ -42422,7 +42431,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -42818,7 +42827,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -42897,6 +42906,7 @@
                 "example": {
                   "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                   "name": "Welcome",
+                  "alias": "welcome-email",
                   "from": "Acme <hello@acme.dev>",
                   "reply_to": null,
                   "subject": "Welcome aboard, {{first_name}}",
@@ -43068,7 +43078,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another template already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43374,7 +43384,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -43431,6 +43441,7 @@
                 "example": {
                   "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                   "name": "Welcome",
+                  "alias": "welcome-email",
                   "from": "Acme <hello@acme.dev>",
                   "reply_to": null,
                   "subject": "Welcome to Acme, {{first_name}}",
@@ -43792,7 +43803,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -44164,7 +44175,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -44664,7 +44675,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -45008,7 +45019,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -45519,7 +45530,7 @@
           {
             "name": "template_id",
             "in": "path",
-            "description": "The template id.",
+            "description": "The template id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -45587,6 +45598,7 @@
                 "example": {
                   "id": "tpl_06d2mfk8r5cx3nd8vt1qa",
                   "name": "Welcome",
+                  "alias": "welcome-email",
                   "from": "Acme <hello@acme.dev>",
                   "reply_to": null,
                   "subject": "Welcome to Acme, {{first_name}}",
@@ -46677,6 +46689,7 @@
                     {
                       "id": "top_06d2mfk8r6pn2tc8yw3hd",
                       "name": "Product updates",
+                      "alias": "product-updates",
                       "description": "New features, once a month.",
                       "default_subscribed": true,
                       "visibility": "public",
@@ -46971,6 +46984,7 @@
               },
               "example": {
                 "name": "Product updates",
+                "alias": "product-updates",
                 "description": "New features, once a month.",
                 "default_subscribed": true
               }
@@ -46989,6 +47003,7 @@
                 "example": {
                   "id": "top_06d2mfk8r6pn2tc8yw3hd",
                   "name": "Product updates",
+                  "alias": "product-updates",
                   "description": "New features, once a month.",
                   "default_subscribed": true,
                   "visibility": "public",
@@ -47146,7 +47161,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another topic already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -47415,7 +47430,7 @@
           {
             "name": "topic_id",
             "in": "path",
-            "description": "The topic id.",
+            "description": "The topic id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -47435,6 +47450,7 @@
                 "example": {
                   "id": "top_06d2mfk8r6pn2tc8yw3hd",
                   "name": "Product updates",
+                  "alias": "product-updates",
                   "description": "New features, once a month.",
                   "default_subscribed": true,
                   "visibility": "public",
@@ -47745,7 +47761,7 @@
           {
             "name": "topic_id",
             "in": "path",
-            "description": "The topic id.",
+            "description": "The topic id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -48141,7 +48157,7 @@
           {
             "name": "topic_id",
             "in": "path",
-            "description": "The topic id.",
+            "description": "The topic id or alias.",
             "required": true,
             "schema": {
               "type": "string",
@@ -48185,6 +48201,7 @@
                 "example": {
                   "id": "top_06d2mfk8r6pn2tc8yw3hd",
                   "name": "Product updates",
+                  "alias": "product-updates",
                   "description": "New features, once a month.",
                   "default_subscribed": true,
                   "visibility": "private",
@@ -48379,7 +48396,7 @@
             }
           },
           "409": {
-            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "description": "Another topic already uses this alias.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52998,7 +53015,7 @@
                   "string",
                   "null"
                 ],
-                "description": "A template to start from. Send `null` to unlink it. It must exist."
+                "description": "A template to start from, by id or alias. Send `null` to unlink it. It must exist."
               },
               "include_segment_ids": {
                 "type": [
@@ -53008,7 +53025,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "The segments to send to, up to 50. Each one must exist."
+                "description": "The segments to send to, up to 50, each by id or alias. Each one must exist."
               },
               "exclude_segment_ids": {
                 "type": [
@@ -53018,14 +53035,14 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "The segments to leave out, up to 50."
+                "description": "The segments to leave out, up to 50, each by id or alias."
               },
               "topic_id": {
                 "type": [
                   "string",
                   "null"
                 ],
-                "description": "The topic the campaign is about. Only contacts subscribed to it get the campaign. Defaults to the default topic."
+                "description": "The topic the campaign is about, by id or alias. Only contacts subscribed to it get the campaign. Defaults to the default topic."
               },
               "ab_test": {
                 "oneOf": [
@@ -53523,6 +53540,13 @@
                   "null"
                 ],
                 "description": "The template name, 1 to 200 characters."
+              },
+              "alias": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A readable name to use in place of the template id, such as `welcome-email`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the templates of the workspace. Send `null` to clear it."
               },
               "from": {
                 "type": [
@@ -55593,7 +55617,7 @@
               "string",
               "null"
             ],
-            "description": "Export only the contacts in this segment."
+            "description": "Export only the contacts in this segment, by id or alias."
           },
           "query": {
             "type": [
@@ -56162,7 +56186,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Static segments to add the contact to, up to 50. Each one must exist."
+            "description": "Static segments to add the contact to, up to 50, each by id or alias. Each one must exist."
           }
         }
       },
@@ -61262,6 +61286,7 @@
           "type",
           "created_at",
           "updated_at",
+          "alias",
           "description",
           "conditions",
           "contact_count",
@@ -61275,6 +61300,13 @@
           "name": {
             "type": "string",
             "description": "The segment name."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The alias, a readable name that works in place of the id. `null` when it has none."
           },
           "description": {
             "type": [
@@ -61336,6 +61368,7 @@
           "type",
           "created_at",
           "updated_at",
+          "alias",
           "description",
           "contact_count",
           "counted_at"
@@ -61348,6 +61381,13 @@
           "name": {
             "type": "string",
             "description": "The segment name."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The alias, a readable name that works in place of the id. `null` when it has none."
           },
           "description": {
             "type": [
@@ -61442,6 +61482,7 @@
           "created_at",
           "updated_at",
           "etag",
+          "alias",
           "reply_to",
           "published_version_id"
         ],
@@ -61453,6 +61494,13 @@
           "name": {
             "type": "string",
             "description": "The template name."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The alias, a readable name that works in place of the id. `null` when it has none."
           },
           "from": {
             "type": "string",
@@ -61527,7 +61575,8 @@
           "stats",
           "used_in",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "alias"
         ],
         "properties": {
           "id": {
@@ -61537,6 +61586,13 @@
           "name": {
             "type": "string",
             "description": "The name."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The alias, a readable name that works in place of the id. `null` when it has none."
           },
           "from": {
             "type": "string",
@@ -61615,6 +61671,7 @@
           "created_at",
           "updated_at",
           "brand_id",
+          "alias",
           "description",
           "sender_name",
           "sender_email",
@@ -61635,6 +61692,13 @@
           "name": {
             "type": "string",
             "description": "The topic name."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The alias, a readable name that works in place of the id. `null` when it has none."
           },
           "description": {
             "type": [
@@ -62232,6 +62296,13 @@
             "type": "string",
             "description": "The segment name, 1 to 100 characters."
           },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A readable name to use in place of the segment id, such as `customers`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the segments of the workspace."
+          },
           "description": {
             "type": [
               "string",
@@ -62668,14 +62739,14 @@
               "string",
               "null"
             ],
-            "description": "A static segment id. The import adds each contact to it."
+            "description": "A static segment, by id or alias. The import adds each contact to it."
           },
           "topic_id": {
             "type": [
               "string",
               "null"
             ],
-            "description": "A topic id. The import subscribes each contact to it."
+            "description": "A topic, by id or alias. The import subscribes each contact to it."
           },
           "topic_consent": {
             "type": [
@@ -62999,7 +63070,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The template id, such as `tpl_06d2mfk8r1az4hb7cv5ke`."
+            "description": "The template id, such as `tpl_06d2mfk8r1az4hb7cv5ke`, or its alias, such as `welcome-email`."
           },
           "variables": {
             "type": "object",
@@ -63219,7 +63290,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The topic id. The topic must exist."
+            "description": "The topic id or alias. The topic must exist."
           },
           "status": {
             "$ref": "#/components/schemas/TopicChoiceStatus",
@@ -63268,6 +63339,13 @@
               "null"
             ],
             "description": "The topic name, 1 to 100 characters."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A readable name to use in place of the topic id, such as `product-updates`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the topics of the workspace. Send `null` to clear it."
           },
           "description": {
             "type": [
@@ -63516,7 +63594,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The static segments the contact belongs to, up to 50. The contact joins the ones in the list and leaves the static segments that are not in it. Leave it out to keep the segments as they are."
+            "description": "The static segments the contact belongs to, up to 50, each by id or alias. The contact joins the ones in the list and leaves the static segments that are not in it. Leave it out to keep the segments as they are."
           }
         }
       },
@@ -63615,6 +63693,13 @@
               "null"
             ],
             "description": "The segment name, 1 to 100 characters."
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A readable name to use in place of the segment id, such as `customers`. 1 to 64 lowercase letters, numbers, `-`, `_` and `.`, starting with a letter, and unique among the segments of the workspace. Send `null` to clear it."
           },
           "description": {
             "type": [
