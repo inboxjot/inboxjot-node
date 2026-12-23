@@ -980,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/messages/{message_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry_api_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/messages/{message_id}/timeline": {
         parameters: {
             query?: never;
@@ -1524,12 +1540,8 @@ export interface components {
             creator_id: string;
             /** @description The key name. */
             name: string;
-            /** @description The first part of the key, `ibx`. */
-            prefix: string;
-            /** @description The second part of the key. It identifies the key and is not secret. */
-            short_token: string;
-            /** @description The secret part of the key. Returned only here; store it now. The full key is `prefix_short_token_long_token`. */
-            long_token: string;
+            /** @description The full key. Returned only here; store it now. */
+            token: string;
             /** @description `active` or `inactive`. An inactive key does not work. */
             status: components["schemas"]["ApiKeyStatus"];
             /** @description `full`, `sending`, `tracking` or `custom`. A sending key can only send email, a tracking key can only track events, and a custom key can do only what its `scopes` allow. */
@@ -1549,10 +1561,6 @@ export interface components {
              * @description When the key stops working.
              */
             expires_at: string | null;
-            /** @description The short token of the key before a roll. `null` for a new key. */
-            previous_short_token: string | null;
-            /** @description A hash of the secret part of the key before a roll. `null` for a new key. */
-            previous_long_token: string | null;
             /**
              * Format: date-time
              * @description When the key before a roll stops working. `null` for a new key.
@@ -1579,10 +1587,6 @@ export interface components {
             id: string;
             /** @description The key name. */
             name: string;
-            /** @description The first part of the key, `ibx`. */
-            prefix: string;
-            /** @description The second part of the key. It identifies the key and is not secret. */
-            short_token: string;
             /**
              * Format: date-time
              * @description When the key was created.
@@ -1612,8 +1616,6 @@ export interface components {
             expires_at: string | null;
             /** @description The name of the user who created the key. */
             creator_name: string | null;
-            /** @description The short token of the old key while it still works after a roll. */
-            previous_short_token: string | null;
             /**
              * Format: date-time
              * @description When the old key stops working after a roll.
@@ -3770,10 +3772,6 @@ export interface components {
             id: string;
             /** @description The key name. */
             name: string;
-            /** @description The first part of the key, `ibx`. */
-            prefix: string;
-            /** @description The second part of the key. It identifies the key and is not secret. */
-            short_token: string;
             /**
              * Format: date-time
              * @description When the key was created.
@@ -4554,17 +4552,13 @@ export interface components {
             id: string;
             /** @description The key name. */
             name: string;
-            /** @description The first part of the key, `ibx`. */
-            prefix: string;
-            /** @description The new second part of the key. */
-            short_token: string;
             /**
              * Format: date-time
              * @description When the old key stops working. `null` when it stopped at once.
              */
             previous_expires_at: string | null;
-            /** @description The new secret part of the key. Returned only here; store it now. */
-            long_token: string;
+            /** @description The full new key. Returned only here; store it now. */
+            token: string;
             /** @description The secret your server signs user tokens with, for a `tracking` key. Returned only here; store it now. */
             signing_secret: string | null;
         };
@@ -5509,8 +5503,6 @@ export interface operations {
                      *         {
                      *           "id": "api_06d2mfk8r3vb6nz1hq8wc",
                      *           "name": "Production",
-                     *           "prefix": "ibx",
-                     *           "short_token": "Q2pX7aN4",
                      *           "created_at": "2026-10-21T09:00:00.000Z",
                      *           "last_used_at": "2026-10-21T11:42:08.000Z",
                      *           "status": "active",
@@ -5694,7 +5686,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created the API key. The response holds the secret part of the key, and only this response does. */
+            /** @description Created the API key. The response holds the full key, and only this response does. */
             200: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -5711,9 +5703,7 @@ export interface operations {
                      *       "workspace_id": "ws_06d2mfk8r1ac3hy7tp5me",
                      *       "creator_id": "usr_06d2mfk8r0zx2gw6sn4ld",
                      *       "name": "Production",
-                     *       "prefix": "ibx",
-                     *       "short_token": "Q2pX7aN4",
-                     *       "long_token": "MfKQ9r1GKG3tZ8vQ2pX7aN4b",
+                     *       "token": "ibx_Q2pX7aN4_MfKQ9r1GKG3tZ8vQ2pX7aN4b",
                      *       "status": "active",
                      *       "permission": "sending",
                      *       "scopes": [],
@@ -5722,8 +5712,6 @@ export interface operations {
                      *         "203.0.113.10"
                      *       ],
                      *       "expires_at": "2027-01-19T09:00:00.000Z",
-                     *       "previous_short_token": null,
-                     *       "previous_long_token": null,
                      *       "previous_expires_at": null,
                      *       "last_used_at": null,
                      *       "created_at": "2026-10-21T09:00:00.000Z",
@@ -5974,8 +5962,6 @@ export interface operations {
                      * @example {
                      *       "id": "api_06d2mfk8r3vb6nz1hq8wc",
                      *       "name": "Production",
-                     *       "prefix": "ibx",
-                     *       "short_token": "Q2pX7aN4",
                      *       "created_at": "2026-10-21T09:00:00.000Z",
                      *       "last_used_at": "2026-10-21T11:42:08.000Z",
                      *       "status": "active",
@@ -5985,7 +5971,6 @@ export interface operations {
                      *       "ip_allowlist": [],
                      *       "expires_at": null,
                      *       "creator_name": "Suhasinee Phan",
-                     *       "previous_short_token": null,
                      *       "previous_expires_at": null,
                      *       "domain_name": null,
                      *       "sent_last_30_days": 1204,
@@ -6452,7 +6437,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Rolled the API key. The response holds the new secret part of the key, and only this response does. */
+            /** @description Rolled the API key. The response holds the full new key, and only this response does. */
             200: {
                 headers: {
                     "x-request-id": components["headers"]["RequestId"];
@@ -6467,10 +6452,8 @@ export interface operations {
                      * @example {
                      *       "id": "api_06d2mfk8r3vb6nz1hq8wc",
                      *       "name": "Production",
-                     *       "prefix": "ibx",
-                     *       "short_token": "Hk3Lm9Qz",
                      *       "previous_expires_at": "2026-10-21T10:00:00.000Z",
-                     *       "long_token": "Vb7Rt2Wq5Xn8Ys1Za4Pc6Md0"
+                     *       "token": "ibx_Hk3Lm9Qz_Vb7Rt2Wq5Xn8Ys1Za4Pc6Md0"
                      *     }
                      */
                     "application/json": components["schemas"]["RolledApiKey"];
@@ -16775,6 +16758,10 @@ export interface operations {
                      *           "open_tracking": true,
                      *           "click_tracking": true,
                      *           "sent_last_30_days": 48210,
+                     *           "receiving_enabled": false,
+                     *           "receiving_host": null,
+                     *           "receiving_mx": null,
+                     *           "receiving_status": "not_started",
                      *           "verified_at": "2026-09-02T10:41:00.000Z",
                      *           "created_at": "2026-09-02T10:12:00.000Z"
                      *         }
@@ -25278,6 +25265,8 @@ export interface operations {
                 search?: string;
                 /** @description Keeps messages with this tag. */
                 tag?: string;
+                /** @description `asc` or `desc` by received time. Defaults to `desc`. */
+                direction?: components["schemas"]["SortDirection"];
                 /** @description How many items to return, from 1 to 100. Defaults to 50. */
                 per_page?: number;
                 /**
@@ -28269,6 +28258,314 @@ export interface operations {
                      *       "name": "unsupported_media_type",
                      *       "status": 415,
                      *       "message": "The Content-Type must be application/json",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Idempotency-Key was already used with a different request. */
+            422: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotent_request",
+                     *       "status": 422,
+                     *       "message": "This idempotency key was already used with a different request",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    retry_api_message: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /** @description The message id. */
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued one delivery attempt to the inbox's current destination. A retrying message runs its next scheduled attempt now and keeps its retry schedule. A failed message gets one more attempt with the same event id and no automatic retries after it. A message whose inbox delivers by API moves back to `stored`. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "idempotent-replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "msg_06d2mfk8r4tq9xv2bnc7s",
+                     *       "inbox_id": "inb_06d2mfk8r6pn2tc8yw3hd",
+                     *       "inbox_name": "Support",
+                     *       "thread_id": "thr_06d2mfk8r5xc3vb7nq2kd",
+                     *       "recipient": "support@inbound.acme.dev",
+                     *       "from": {
+                     *         "email": "riti@example.com",
+                     *         "name": "Riti Shah"
+                     *       },
+                     *       "subject": "Order 4821 arrived damaged",
+                     *       "preview": "Hi, the box was crushed and the mug inside is broken.",
+                     *       "status": "retrying",
+                     *       "status_reason": null,
+                     *       "tags": [],
+                     *       "attachment_count": 0,
+                     *       "size": 6213,
+                     *       "received_at": "2026-11-20T09:14:02.000Z",
+                     *       "to": [
+                     *         "support@inbound.acme.dev"
+                     *       ],
+                     *       "cc": [],
+                     *       "reply_to": [],
+                     *       "message_id": "<CAF4mN2x7Qp@mail.example.com>",
+                     *       "in_reply_to": null,
+                     *       "references": [],
+                     *       "text": "Hi, the box was crushed and the mug inside is broken.\n\nRiti",
+                     *       "html": "<p>Hi, the box was crushed and the mug inside is broken.</p><p>Riti</p>",
+                     *       "reply_text": "Hi, the box was crushed and the mug inside is broken.\n\nRiti",
+                     *       "headers": [
+                     *         {
+                     *           "name": "From",
+                     *           "value": "Riti Shah <riti@example.com>"
+                     *         },
+                     *         {
+                     *           "name": "To",
+                     *           "value": "support@inbound.acme.dev"
+                     *         },
+                     *         {
+                     *           "name": "Subject",
+                     *           "value": "Order 4821 arrived damaged"
+                     *         }
+                     *       ],
+                     *       "authentication": {
+                     *         "spf": "pass",
+                     *         "dkim": "pass",
+                     *         "dmarc": "pass"
+                     *       },
+                     *       "spam": "pass",
+                     *       "virus": "pass",
+                     *       "attachments": [],
+                     *       "deliveries": [
+                     *         {
+                     *           "endpoint_id": "whk_06d2mfk8r2bc5yn1qz8gh",
+                     *           "endpoint_name": "Helpdesk",
+                     *           "url": "https://acme.dev/hooks/mail",
+                     *           "status": "failed",
+                     *           "response_status": 503,
+                     *           "duration_ms": 10000,
+                     *           "attempts": 6,
+                     *           "next_attempt_at": null,
+                     *           "last_attempt_at": "2026-11-21T08:02:41.000Z"
+                     *         }
+                     *       ],
+                     *       "previous_id": null,
+                     *       "next_id": "msg_06d2mfk8r2kd7fq4mx9ab"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["InboundMessageDetail"];
+                };
+            };
+            /** @description A parameter is missing or invalid, or the Idempotency-Key header is not valid. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotency_key",
+                     *       "status": 400,
+                     *       "message": "Idempotency-Key must be 1 to 256 printable ASCII characters",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The message does not exist in this workspace. */
+            404: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "not_found",
+                     *       "status": 404,
+                     *       "message": "Message not found",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The message is not failed or retrying, its inbox is paused, or there is no enabled webhook endpoint to deliver to. */
+            409: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "conflict",
+                     *       "status": 409,
+                     *       "message": "Only a failed or retrying message can be retried",
                      *       "errors": [],
                      *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
                      *     }

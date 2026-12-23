@@ -73,7 +73,7 @@ await inboxjot.apiKeys.delete(key.id);
 
 Path ids come first, then the body or query, then the request options. `contacts.get`, `update` and `delete` take a contact id or the contact's email. Templates, topics and segments take their `alias`, such as `welcome-email`, anywhere the id goes.
 
-`apiKeys.create` and `apiKeys.roll` return the secret `long_token` once, so store it then. The full key is `prefix_short_token_long_token`.
+`apiKeys.create` and `apiKeys.roll` return the full key as `token` once, so store it then.
 
 An image that is already online goes straight into the content as `<img src="https://…">`. To host a PNG, JPEG or GIF of up to 5 MB on Inboxjot, upload it:
 
