@@ -19,13 +19,18 @@ function redirect(location: string) {
 
 describe('Messages', () => {
   it('maps each method to its route', async () => {
-    const fetch = mockFetch(...Array.from({ length: 13 }, () => json({})));
+    const fetch = mockFetch(...Array.from({ length: 14 }, () => json({})));
     const { messages } = createClient(fetch);
 
-    await messages.list({ status: 'held,failed', inbox_id: 'inb_1' });
+    await messages.list({
+      status: 'held,failed',
+      inbox_id: 'inb_1',
+      direction: 'asc',
+    });
     await messages.get('msg_1');
     await messages.update('msg_1', { add_tags: ['billing'] });
     await messages.release('msg_1');
+    await messages.retry('msg_1');
     await messages.reply('msg_1', { from: 'hi@acme.dev', text: 'Thanks' });
     await messages.timeline('msg_1');
     await messages.tags({ search: 'bil' });
@@ -37,10 +42,11 @@ describe('Messages', () => {
     await messages.notes.delete('msg_1', 'note_1');
 
     expect(readRoutes(fetch)).toEqual([
-      'GET https://api.test/v1/messages?status=held%2Cfailed&inbox_id=inb_1',
+      'GET https://api.test/v1/messages?status=held%2Cfailed&inbox_id=inb_1&direction=asc',
       'GET https://api.test/v1/messages/msg_1',
       'PATCH https://api.test/v1/messages/msg_1',
       'POST https://api.test/v1/messages/msg_1/release',
+      'POST https://api.test/v1/messages/msg_1/retry',
       'POST https://api.test/v1/messages/msg_1/reply',
       'GET https://api.test/v1/messages/msg_1/timeline',
       'GET https://api.test/v1/messages/tags?search=bil',

@@ -66,6 +66,12 @@ export class Messages {
     return this.client.request('POST', path, options);
   }
 
+  retry(messageId: string, options?: RequestOptions): Promise<Message> {
+    const path = `/v1/messages/${encodeURIComponent(messageId)}/retry`;
+
+    return this.client.request('POST', path, options);
+  }
+
   reply(
     messageId: string,
     body: ReplyMessageOptions,
