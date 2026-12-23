@@ -52,7 +52,7 @@ export class Webhooks {
 
   create(
     body: CreateWebhookOptions,
-    options?: RequestOptions
+    options?: Omit<RequestOptions, 'idempotencyKey'>
   ): Promise<CreateWebhookResponse> {
     return this.client.request('POST', '/v1/webhooks', { ...options, body });
   }

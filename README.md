@@ -128,7 +128,7 @@ do {
 
 ### Idempotency and Retries
 
-Every method takes request options as its last argument: `idempotencyKey`, `timeout`, `maxRetries` and `signal`. `apiKeys.create`, `apiKeys.roll` and `webhooks.rotateSecret` return a secret, so they take no `idempotencyKey`.
+Every method takes request options as its last argument: `idempotencyKey`, `timeout`, `maxRetries` and `signal`. `apiKeys.create`, `apiKeys.roll`, `webhooks.create` and `webhooks.rotateSecret` return a secret, so they take no `idempotencyKey`.
 
 ```ts
 await inboxjot.emails.send(email, { idempotencyKey: `welcome-${user.id}` });

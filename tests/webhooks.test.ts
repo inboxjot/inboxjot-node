@@ -91,6 +91,9 @@ describe('Webhooks', () => {
     expectTypeOf(webhooks.create)
       .parameter(0)
       .toEqualTypeOf<Schemas['EndpointBody']>();
+    expectTypeOf(webhooks.create)
+      .parameter(1)
+      .toEqualTypeOf<Omit<RequestOptions, 'idempotencyKey'> | undefined>();
     expectTypeOf(webhooks.create).returns.resolves.toEqualTypeOf<
       Schemas['PublicCreatedWebhookEndpoint']
     >();
