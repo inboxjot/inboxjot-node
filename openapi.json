@@ -53234,12 +53234,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Variant",
-                "description": "The variant with more human clicks: the picked winner for `winner`, or the leader once a `split` campaign has sent. `null` until then.",
-                "properties": null
+                "description": "The variant with more human clicks: the picked winner for `winner`, or the leader once a `split` campaign has sent. `null` until then."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -53295,12 +53293,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AbMode",
-                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest. A new test defaults to `winner`.",
-                "properties": null
+                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest. A new test defaults to `winner`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -53326,12 +53322,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VariantInput",
-                "description": "Changes to Variant B. A new Variant B starts as a copy of the campaign subject, preview text and body.",
-                "properties": null
+                "description": "Changes to Variant B. A new Variant B starts as a copy of the campaign subject, preview text and body."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -53511,12 +53505,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/AbTestInput",
-                    "description": "An A/B test against Variant B, which has its own subject, preview text and body. Sending an object adds Variant B as a copy of the campaign when there is none, then applies the changes. Send `null` to remove Variant B and the test.",
-                    "properties": null
+                    "description": "An A/B test against Variant B, which has its own subject, preview text and body. Sending an object adds Variant B as a copy of the campaign when there is none, then applies the changes. Send `null` to remove Variant B and the test."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -53524,12 +53516,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/UtmInput",
-                    "description": "UTM parameters for every web link in the email. `utm_content` is `a` or `b` when the campaign has Variant B. Send an object to turn them on or change values, and `null` to turn them off.",
-                    "properties": null
+                    "description": "UTM parameters for every web link in the email. `utm_content` is `a` or `b` when the campaign has Variant B. Send an object to turn them on or change values, and `null` to turn them off."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               }
@@ -54244,12 +54234,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AutomationTrigger",
-                "description": "What starts a run for a contact. `null` until it is set.",
-                "properties": null
+                "description": "What starts a run for a contact. `null` until it is set."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -54274,12 +54262,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AutomationExit",
-                "description": "What ends a run early. `null` when nothing does.",
-                "properties": null
+                "description": "What ends a run early. `null` when nothing does."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -54407,12 +54393,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Conditions",
-                "description": "A run ends before its next step when these match. Rules use contact fields, `segment`, `topic` and `step.<id>`.",
-                "properties": null
+                "description": "A run ends before its next step when these match. Rules use contact fields, `segment`, `topic` and `step.<id>`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -54458,12 +54442,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AutomationTrigger",
-                "description": "What starts a run for a contact. `null` until it is set.",
-                "properties": null
+                "description": "What starts a run for a contact. `null` until it is set."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -54624,12 +54606,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/WaitWindow",
-                    "description": "After the wait, go on only on these days and hours, in the contact's time zone.",
-                    "properties": null
+                    "description": "After the wait, go on only on these days and hours, in the contact's time zone."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -54929,12 +54909,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/Conditions",
-                    "description": "Start a run only when the event data matches. Rules use `data.<path>` fields.",
-                    "properties": null
+                    "description": "Start a run only when the event data matches. Rules use `data.<path>` fields."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -55102,12 +55080,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/TemplateRef",
-                "description": "Send with a template. Its from, reply-to, subject and content fill the fields you leave out. The template content is used only when you send neither `html` nor `text`.",
-                "properties": null
+                "description": "Send with a template. Its from, reply-to, subject and content fill the fields you leave out. The template content is used only when you send neither `html` nor `text`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -55370,12 +55346,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Named",
-                "description": "The topic.",
-                "properties": null
+                "description": "The topic."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -55401,12 +55375,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CampaignPauseReason",
-                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
-                "properties": null
+                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -55448,12 +55420,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CampaignSummary",
-                "description": "Results once the campaign has sent.",
-                "properties": null
+                "description": "Results once the campaign has sent."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -55715,12 +55685,10 @@
       "Condition": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/Conditions",
-            "properties": null
+            "$ref": "#/components/schemas/Conditions"
           },
           {
-            "$ref": "#/components/schemas/Rule",
-            "properties": null
+            "$ref": "#/components/schemas/Rule"
           }
         ]
       },
@@ -55822,12 +55790,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/UnsubscribeSource",
-                "description": "How the contact unsubscribed from this brand, or `null`.",
-                "properties": null
+                "description": "How the contact unsubscribed from this brand, or `null`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -56022,12 +55988,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ContactStatus",
-                "description": "Export only the contacts with this status.",
-                "properties": null
+                "description": "Export only the contacts with this status."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -56280,12 +56244,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/LastActivity",
-                "description": "The latest email event for the contact.",
-                "properties": null
+                "description": "The latest email event for the contact."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -56401,22 +56363,18 @@
       "ContactPropertyValue": {
         "oneOf": [
           {
-            "type": "string",
-            "properties": null
+            "type": "string"
           },
           {
             "type": "number",
-            "format": "double",
-            "properties": null
+            "format": "double"
           },
           {
-            "type": "boolean",
-            "properties": null
+            "type": "boolean"
           },
           {
             "type": "null",
-            "default": null,
-            "properties": null
+            "default": null
           }
         ]
       },
@@ -56805,12 +56763,10 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/SuppressionSource",
-                      "description": "`user` when a person added it. `api` or `dashboard` when an email sent from there caused it.",
-                      "properties": null
+                      "description": "`user` when a person added it. `api` or `dashboard` when an email sent from there caused it."
                     },
                     {
-                      "type": "null",
-                      "properties": null
+                      "type": "null"
                     }
                   ]
                 },
@@ -57652,12 +57608,10 @@
           "source": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/EmailSource",
-                "properties": null
+                "$ref": "#/components/schemas/EmailSource"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -57786,12 +57740,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/EmailEditor",
-                "description": "`visual` keeps the email as editor blocks, and `html` keeps its HTML as written. A new email defaults to `visual`. A change keeps the current editor unless you send this.",
-                "properties": null
+                "description": "`visual` keeps the email as editor blocks, and `html` keeps its HTML as written. A new email defaults to `visual`. A change keeps the current editor unless you send this."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -57909,12 +57861,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/EndpointStatus",
-                "description": "`enabled` or `disabled`.",
-                "properties": null
+                "description": "`enabled` or `disabled`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -58106,12 +58056,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Conditions",
-                "description": "End the run only when the event data matches.",
-                "properties": null
+                "description": "End the run only when the event data matches."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -58616,12 +58564,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundVerdict",
-                "description": "The SPF verdict.",
-                "properties": null
+                "description": "The SPF verdict."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -58629,12 +58575,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundVerdict",
-                "description": "The DKIM verdict.",
-                "properties": null
+                "description": "The DKIM verdict."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -58642,12 +58586,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundVerdict",
-                "description": "The DMARC verdict.",
-                "properties": null
+                "description": "The DMARC verdict."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -58664,36 +58606,30 @@
           "spf": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/InboundVerdict",
-                "properties": null
+                "$ref": "#/components/schemas/InboundVerdict"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
           "dkim": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/InboundVerdict",
-                "properties": null
+                "$ref": "#/components/schemas/InboundVerdict"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
           "dmarc": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/InboundVerdict",
-                "properties": null
+                "$ref": "#/components/schemas/InboundVerdict"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -58904,24 +58840,20 @@
           "spam": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/InboundVerdict",
-                "properties": null
+                "$ref": "#/components/schemas/InboundVerdict"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
           "virus": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/InboundVerdict",
-                "properties": null
+                "$ref": "#/components/schemas/InboundVerdict"
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -59034,12 +58966,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundStatusReason",
-                "description": "Why it was held, rejected or failed: `spam`, `virus`, `too_large`, `too_many_attachments`, a forward reason, or `endpoint_removed` when its webhook endpoint was deleted or turned off.",
-                "properties": null
+                "description": "Why it was held, rejected or failed: `spam`, `virus`, `too_large`, `too_many_attachments`, a forward reason, or `endpoint_removed` when its webhook endpoint was deleted or turned off."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -59180,12 +59110,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/InboundVerdict",
-                    "description": "The spam verdict.",
-                    "properties": null
+                    "description": "The spam verdict."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -59193,12 +59121,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/InboundVerdict",
-                    "description": "The virus verdict.",
-                    "properties": null
+                    "description": "The virus verdict."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -59220,12 +59146,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/InboundForward",
-                    "description": "The email Inboxjot sent when the inbox forwarded this message, or `null`.",
-                    "properties": null
+                    "description": "The email Inboxjot sent when the inbox forwarded this message, or `null`."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               },
@@ -59321,12 +59245,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundNoteAuthor",
-                "description": "The team member who wrote it, in the dashboard or through an OAuth app. `null` when an API key or a removed user wrote it.",
-                "properties": null
+                "description": "The team member who wrote it, in the dashboard or through an OAuth app. `null` when an API key or a removed user wrote it."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -59334,12 +59256,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundNoteKey",
-                "description": "The API key that wrote it, or `null` when a team member wrote it.",
-                "properties": null
+                "description": "The API key that wrote it, or `null` when a team member wrote it."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -59618,12 +59538,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundPreviousStats",
-                "description": "The same counts for the period before the range. `null` unless `compare` is `true`.",
-                "properties": null
+                "description": "The same counts for the period before the range. `null` unless `compare` is `true`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -60023,12 +59941,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboxWebhookEndpoint",
-                "description": "The webhook for `webhook` inboxes.",
-                "properties": null
+                "description": "The webhook for `webhook` inboxes."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -60043,12 +59959,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboxForwardStatus",
-                "description": "`awaiting_approval` while a forward set by an AI tool waits for the person who connected it to approve it by email, `pending` until someone at `forward_to` clicks the confirmation link, then `confirmed`. `null` for other inboxes.",
-                "properties": null
+                "description": "`awaiting_approval` while a forward set by an AI tool waits for the person who connected it to approve it by email, `pending` until someone at `forward_to` clicks the confirmation link, then `confirmed`. `null` for other inboxes."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -60056,12 +59970,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboxForwardApprover",
-                "description": "The member who must approve a forward set by an AI tool. `null` unless `forward_status` is `awaiting_approval`.",
-                "properties": null
+                "description": "The member who must approve a forward set by an AI tool. `null` unless `forward_status` is `awaiting_approval`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -60081,12 +59993,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboxPausedBy",
-                "description": "The member who paused it. `null` when an API key paused it or it is not paused.",
-                "properties": null
+                "description": "The member who paused it. `null` when an API key paused it or it is not paused."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -60715,12 +60625,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/CallerKind",
-                    "description": "`key` for an API key or `app` for a connected app. `null` when it no longer exists.",
-                    "properties": null
+                    "description": "`key` for an API key or `app` for a connected app. `null` when it no longer exists."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               }
@@ -60810,12 +60718,10 @@
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/CallerKind",
-                    "description": "`key` for an API key or `app` for a connected app. `null` when it no longer exists.",
-                    "properties": null
+                    "description": "`key` for an API key or `app` for a connected app. `null` when it no longer exists."
                   },
                   {
-                    "type": "null",
-                    "properties": null
+                    "type": "null"
                   }
                 ]
               }
@@ -61017,12 +60923,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Named",
-                "description": "The linked template.",
-                "properties": null
+                "description": "The linked template."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61062,12 +60966,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Named",
-                "description": "The topic.",
-                "properties": null
+                "description": "The topic."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61093,12 +60995,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CampaignPauseReason",
-                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`.",
-                "properties": null
+                "description": "Why a paused campaign stopped: `manual`, `daily_limit`, `gradual`, `bounce_rate`, `complaint_rate`, `sending_paused`, `domain_unverified`, `no_plan` or `plan_limit`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61155,12 +61055,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AbTest",
-                "description": "The A/B test against Variant B, or `null` when the campaign has no Variant B.",
-                "properties": null
+                "description": "The A/B test against Variant B, or `null` when the campaign has no Variant B."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61168,12 +61066,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Variant",
-                "description": "The picked winner of a `winner` A/B test, or `null`.",
-                "properties": null
+                "description": "The picked winner of a `winner` A/B test, or `null`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61181,12 +61077,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/GradualSend",
-                "description": "How the campaign spreads its audience over several days, or `null` when it sends to everyone at once.",
-                "properties": null
+                "description": "How the campaign spreads its audience over several days, or `null` when it sends to everyone at once."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61194,12 +61088,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Utm",
-                "description": "The UTM parameters added to every web link in the email, or `null` when the campaign adds none.",
-                "properties": null
+                "description": "The UTM parameters added to every web link in the email, or `null` when the campaign adds none."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61236,12 +61128,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ContactStatus",
-                "description": "The contact’s choice: `subscribed`, `pending` or `unsubscribed`. `null` when the contact has not chosen.",
-                "properties": null
+                "description": "The contact’s choice: `subscribed`, `pending` or `unsubscribed`. `null` when the contact has not chosen."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -61731,13 +61621,11 @@
           "conditions": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/Conditions",
-                "description": "The rules of a dynamic segment. `null` for a static one.",
-                "properties": null
+                "$ref": "#/components/schemas/SegmentConditions",
+                "description": "The rules of a dynamic segment. `null` for a static one."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -62372,15 +62260,13 @@
       "Recipients": {
         "oneOf": [
           {
-            "type": "string",
-            "properties": null
+            "type": "string"
           },
           {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "properties": null
+            }
           }
         ]
       },
@@ -62552,12 +62438,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Conditions",
-                "description": "For an `event.<name>` rule: count only events whose data matches.",
-                "properties": null
+                "description": "For an `event.<name>` rule: count only events whose data matches."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -62578,40 +62462,33 @@
       "RuleValue": {
         "oneOf": [
           {
-            "type": "string",
-            "properties": null
+            "type": "string"
           },
           {
             "type": "number",
-            "format": "double",
-            "properties": null
+            "format": "double"
           },
           {
-            "type": "boolean",
-            "properties": null
+            "type": "boolean"
           },
           {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "properties": null
+            }
           },
           {
             "type": "array",
             "items": {
               "type": "number",
               "format": "double"
-            },
-            "properties": null
+            }
           },
           {
-            "$ref": "#/components/schemas/RuleWindow",
-            "properties": null
+            "$ref": "#/components/schemas/RuleWindow"
           },
           {
-            "$ref": "#/components/schemas/RuleReference",
-            "properties": null
+            "$ref": "#/components/schemas/RuleReference"
           }
         ]
       },
@@ -62684,6 +62561,36 @@
           "remove"
         ]
       },
+      "SegmentCondition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SegmentConditions"
+          },
+          {
+            "$ref": "#/components/schemas/SegmentRule"
+          }
+        ]
+      },
+      "SegmentConditions": {
+        "type": "object",
+        "required": [
+          "match",
+          "rules"
+        ],
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/Match",
+            "description": "`all` needs every rule. `any` needs one."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentCondition"
+            },
+            "description": "Up to 20 rules in all. A rule can be a group of rules, one level deep."
+          }
+        }
+      },
       "SegmentInput": {
         "type": "object",
         "required": [
@@ -62716,13 +62623,11 @@
           "conditions": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/Conditions",
-                "description": "Needed for a dynamic segment, and not allowed for a static one.",
-                "properties": null
+                "$ref": "#/components/schemas/SegmentConditions",
+                "description": "Needed for a dynamic segment, and not allowed for a static one."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -62803,6 +62708,37 @@
           }
         }
       },
+      "SegmentOperator": {
+        "type": "string",
+        "enum": [
+          "is",
+          "is_not",
+          "contains",
+          "not_contains",
+          "starts_with",
+          "ends_with",
+          "is_set",
+          "is_not_set",
+          "equals",
+          "not_equals",
+          "greater_than",
+          "greater_than_or_equal",
+          "less_than",
+          "less_than_or_equal",
+          "between",
+          "within",
+          "not_within",
+          "before",
+          "after",
+          "in_next",
+          "more_than_ago",
+          "anniversary",
+          "in",
+          "not_in",
+          "at_least",
+          "never"
+        ]
+      },
       "SegmentRef": {
         "type": "object",
         "required": [
@@ -62817,6 +62753,37 @@
           "name": {
             "type": "string",
             "description": "The segment name."
+          }
+        }
+      },
+      "SegmentRule": {
+        "type": "object",
+        "required": [
+          "field",
+          "operator"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "`email`, `first_name`, `last_name`, `language`, `status`, `created_at`, `property.<key>`, `segment`, `email.<sent|delivered|opened|clicked|bounced|complained>` or `event.<name>` for past events. Inside `filter`, `data.<path>` for the event's data."
+          },
+          "operator": {
+            "$ref": "#/components/schemas/SegmentOperator"
+          },
+          "value": {
+            "$ref": "#/components/schemas/RuleValue",
+            "description": "Text up to 500 characters, a number, a boolean or a list of up to 50 values. Dates take a date or a number of days such as `30d`. `between` takes `[low, high]`. `at_least` takes `{ \"count\": 2, \"days\": 30 }`."
+          },
+          "filter": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SegmentConditions",
+                "description": "For an `event.<name>` rule: count only events whose data matches."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -62842,12 +62809,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AbMode",
-                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest.",
-                "properties": null
+                "description": "`split` sends A to half the audience and B to the other half. `winner` sends A and B to a test group, then the variant with more human clicks to the rest."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -62896,12 +62861,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/GradualSendBody",
-                "description": "Send to more of the audience each day, starting at `scheduled_at` or now. Each day starts at the same time as the first.",
-                "properties": null
+                "description": "Send to more of the audience each day, starting at `scheduled_at` or now. Each day starts at the same time as the first."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -62909,12 +62872,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendAbTestBody",
-                "description": "Change the A/B test settings in the same call, for a campaign with Variant B. A send in each contact's time zone or a gradual send allows only `split`.",
-                "properties": null
+                "description": "Change the A/B test settings in the same call, for a campaign with Variant B. A send in each contact's time zone or a gradual send allows only `split`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -62974,12 +62935,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/TemplateRef",
-                "description": "Send with a template. Its from, reply-to, subject and content fill the fields you leave out. The template content is used only when you send neither `html` nor `text`.",
-                "properties": null
+                "description": "Send with a template. Its from, reply-to, subject and content fill the fields you leave out. The template content is used only when you send neither `html` nor `text`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -63261,12 +63220,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PreviousStats",
-                "description": "The same counts for the period before the range. `null` unless `compare` is `true`.",
-                "properties": null
+                "description": "The same counts for the period before the range. `null` unless `compare` is `true`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -63764,12 +63721,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/TopicVisibilityOption",
-                "description": "`public` shows the topic on the preference page. `private` hides it.",
-                "properties": null
+                "description": "`public` shows the topic on the preference page. `private` hides it."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -64051,12 +64006,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboxDestination",
-                "description": "`webhook`, `api` or `forward`.",
-                "properties": null
+                "description": "`webhook`, `api` or `forward`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },
@@ -64110,13 +64063,11 @@
           "conditions": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/Conditions",
-                "description": "New rules for a dynamic segment. They replace the old ones.",
-                "properties": null
+                "$ref": "#/components/schemas/SegmentConditions",
+                "description": "New rules for a dynamic segment. They replace the old ones."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -64190,12 +64141,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/UsedCampaign",
-                "description": "One of them.",
-                "properties": null
+                "description": "One of them."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           }
@@ -64401,12 +64350,10 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Conditions",
-                "description": "Take this path only when the event data matches. Rules use `data.<path>` fields and can compare with `{ \"ref\": \"trigger.<path>\" }`.",
-                "properties": null
+                "description": "Take this path only when the event data matches. Rules use `data.<path>` fields and can compare with `{ \"ref\": \"trigger.<path>\" }`."
               },
               {
-                "type": "null",
-                "properties": null
+                "type": "null"
               }
             ]
           },

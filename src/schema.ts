@@ -4246,7 +4246,7 @@ export interface components {
             description: string | null;
             /** @description `static` or `dynamic`. */
             type: components["schemas"]["SegmentType"];
-            conditions: components["schemas"]["Conditions"] | null;
+            conditions: components["schemas"]["SegmentConditions"] | null;
             /**
              * Format: int32
              * @description How many contacts are in it. `null` until a dynamic segment is first counted.
@@ -4601,6 +4601,13 @@ export interface components {
         };
         /** @enum {string} */
         SegmentAction: "add" | "remove";
+        SegmentCondition: components["schemas"]["SegmentConditions"] | components["schemas"]["SegmentRule"];
+        SegmentConditions: {
+            /** @description `all` needs every rule. `any` needs one. */
+            match: components["schemas"]["Match"];
+            /** @description Up to 20 rules in all. A rule can be a group of rules, one level deep. */
+            rules: components["schemas"]["SegmentCondition"][];
+        };
         SegmentInput: {
             /** @description The segment name, 1 to 100 characters. */
             name: string;
@@ -4610,7 +4617,7 @@ export interface components {
             description?: string | null;
             /** @description `static` or `dynamic`. */
             type: components["schemas"]["SegmentType"];
-            conditions?: components["schemas"]["Conditions"] | null;
+            conditions?: components["schemas"]["SegmentConditions"] | null;
         };
         SegmentMember: {
             /** @description The contact id. */
@@ -4637,11 +4644,21 @@ export interface components {
             /** @description Send it as `after` to get the next page. `null` on the last page. */
             next_cursor: string | null;
         };
+        /** @enum {string} */
+        SegmentOperator: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "ends_with" | "is_set" | "is_not_set" | "equals" | "not_equals" | "greater_than" | "greater_than_or_equal" | "less_than" | "less_than_or_equal" | "between" | "within" | "not_within" | "before" | "after" | "in_next" | "more_than_ago" | "anniversary" | "in" | "not_in" | "at_least" | "never";
         SegmentRef: {
             /** @description The segment id. */
             id: string;
             /** @description The segment name. */
             name: string;
+        };
+        SegmentRule: {
+            /** @description `email`, `first_name`, `last_name`, `language`, `status`, `created_at`, `property.<key>`, `segment`, `email.<sent|delivered|opened|clicked|bounced|complained>` or `event.<name>` for past events. Inside `filter`, `data.<path>` for the event's data. */
+            field: string;
+            operator: components["schemas"]["SegmentOperator"];
+            /** @description Text up to 500 characters, a number, a boolean or a list of up to 50 values. Dates take a date or a number of days such as `30d`. `between` takes `[low, high]`. `at_least` takes `{ "count": 2, "days": 30 }`. */
+            value?: components["schemas"]["RuleValue"];
+            filter?: components["schemas"]["SegmentConditions"] | null;
         };
         /** @enum {string} */
         SegmentSort: "created" | "name" | "contacts";
@@ -5097,7 +5114,7 @@ export interface components {
             alias?: string | null;
             /** @description A description. Send `null` to clear it. */
             description?: string | null;
-            conditions?: components["schemas"]["Conditions"] | null;
+            conditions?: components["schemas"]["SegmentConditions"] | null;
         };
         UploadTarget: {
             /** @description Send the file to this URL with `PUT` and the same `Content-Type` and size. It works for 5 minutes. */
