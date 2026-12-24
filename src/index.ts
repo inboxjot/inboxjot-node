@@ -22,6 +22,7 @@ export * from './exports';
 export * from './logs';
 export * from './stats';
 export * from './suppressions';
+export * from './blocked-patterns';
 export * from './webhook-deliveries';
 
 export {

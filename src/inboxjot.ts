@@ -1,5 +1,6 @@
 import { ApiKeys } from './api-keys';
 import { Automations } from './automations';
+import { BlockedPatterns } from './blocked-patterns';
 import { Brands } from './brands';
 import { Campaigns } from './campaigns';
 import { ContactImports } from './contact-imports';
@@ -76,6 +77,7 @@ export class Inboxjot {
   readonly logs = new Logs(this);
   readonly stats = new Stats(this);
   readonly suppressions = new Suppressions(this);
+  readonly blockedPatterns = new BlockedPatterns(this);
   readonly webhookDeliveries = new WebhookDeliveries(this);
 
   constructor(options: InboxjotOptions = {}) {
