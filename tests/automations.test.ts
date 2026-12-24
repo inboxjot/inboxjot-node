@@ -27,6 +27,48 @@ describe('Automations', () => {
     expect(readCall(fetch, 2).init.body).toBe(JSON.stringify({ status: 'on' }));
   });
 
+  it('creates, updates and deletes an automation', async () => {
+    const fetch = mockFetch(json({}), json({}), json({ status: 'ok' }));
+    const { automations } = createClient(fetch);
+    const steps = {
+      s1: {
+        id: 's1',
+        type: 'wait' as const,
+        amount: 2,
+        unit: 'days' as const,
+        next: null,
+      },
+    };
+    const automation = {
+      name: 'Welcome',
+      trigger: { type: 'event' as const, event: 'user.created' },
+      steps,
+      first_step_id: 's1',
+    };
+
+    await automations.create(automation, { idempotencyKey: 'key-1' });
+    await automations.update(
+      'aut_1',
+      { steps, exit: null, exit_waiting_contacts: true },
+      { ifMatch: '"v1"' }
+    );
+    await automations.delete('aut_1');
+
+    expect(readRoutes(fetch)).toEqual([
+      'POST https://api.test/v1/automations',
+      'PATCH https://api.test/v1/automations/aut_1',
+      'DELETE https://api.test/v1/automations/aut_1',
+    ]);
+    expect(readCall(fetch, 0).init.body).toBe(JSON.stringify(automation));
+    expect(readCall(fetch, 0).init.headers['Idempotency-Key']).toBe('key-1');
+    expect(readCall(fetch, 1).init.body).toBe(
+      JSON.stringify({ steps, exit: null, exit_waiting_contacts: true })
+    );
+    expect(new Headers(readCall(fetch, 1).init.headers).get('If-Match')).toBe(
+      '"v1"'
+    );
+  });
+
   it('takes its types from the spec', () => {
     const { automations } = createClient(mockFetch());
 
@@ -36,6 +78,12 @@ describe('Automations', () => {
     expectTypeOf(automations.get).returns.resolves.toEqualTypeOf<
       Schemas['AutomationDetail']
     >();
+    expectTypeOf(automations.create)
+      .parameter(0)
+      .toEqualTypeOf<Schemas['NewAutomationInput']>();
+    expectTypeOf(automations.update)
+      .parameter(1)
+      .toEqualTypeOf<Schemas['AutomationInput']>();
     expectTypeOf(automations.updateStatus)
       .parameter(1)
       .toEqualTypeOf<Schemas['StatusBody']>();

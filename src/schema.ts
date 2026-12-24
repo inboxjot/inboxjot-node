@@ -61,7 +61,7 @@ export interface paths {
         };
         get: operations["list_api_automations"];
         put?: never;
-        post?: never;
+        post: operations["create_api_automation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -78,10 +78,10 @@ export interface paths {
         get: operations["get_api_automation"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete_api_automation"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["update_api_automation"];
         trace?: never;
     };
     "/v1/automations/{automation_id}/status": {
@@ -1832,11 +1832,31 @@ export interface components {
             };
             /** @description What stops the automation from turning on. Empty when it can turn on. */
             problems: components["schemas"]["TurnOnProblem"][];
+            /** @description The version of the automation, the same value as the `ETag` header. Send it in `If-Match` on an update to refuse the update when the automation changed after you read it. */
+            etag: string;
         };
         AutomationExit: {
             /** @description A run ends as soon as one of these events arrives. Up to 5. */
             events?: components["schemas"]["ExitEvent"][];
             conditions?: components["schemas"]["Conditions"] | null;
+        };
+        AutomationInput: {
+            /** @description The automation name, up to 200 characters. */
+            name?: string | null;
+            /** @description A note about what the automation does, up to 500 characters. Send `null` to clear it. */
+            description?: string | null;
+            trigger?: components["schemas"]["AutomationTrigger"] | null;
+            /** @description Replaces every step. */
+            steps?: {
+                [key: string]: components["schemas"]["AutomationStep"];
+            } | null;
+            /** @description The id of the step that runs first. Required when there are steps. */
+            first_step_id?: string | null;
+            exit?: components["schemas"]["AutomationExit"] | null;
+            /** @description Whether a contact can start a new run after the last one ends. */
+            allow_reentry?: boolean | null;
+            /** @description Set it to `true` to remove a step where contacts wait. They leave when the automation turns on again. Without it, the update fails with `409 contacts_waiting`. */
+            exit_waiting_contacts?: boolean;
         };
         AutomationListItem: {
             /** @description The automation id. */
@@ -2992,7 +3012,7 @@ export interface components {
             location: string;
         };
         /** @enum {string} */
-        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "precondition_failed" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
+        ErrorName: "validation_error" | "not_found" | "unauthorized" | "forbidden" | "internal_server_error" | "bad_request" | "user_not_verified" | "domain_not_verified" | "rate_limit_exceeded" | "conflict" | "contacts_waiting" | "precondition_failed" | "limit_exceeded" | "test_mode" | "reauthentication_required" | "support_session_ended" | "invalid_idempotency_key" | "concurrent_idempotent_requests" | "invalid_idempotent_request" | "payload_too_large" | "unsupported_media_type" | "service_unavailable" | "unknown_error";
         EventBody: {
             /** @description Your ID for this event, 1 to 64 letters, numbers, `-` or `_`, such as a UUID. Inboxjot records an ID once for 24 hours, so a retry with the same ID is safe. IDs from a tracking key are checked per user, apart from your server's. */
             id?: string | null;
@@ -3945,6 +3965,22 @@ export interface components {
             /** @description The name of the API key or connected app that made the request. `null` when it no longer exists. */
             api_key_name: string | null;
             caller_kind: components["schemas"]["CallerKind"] | null;
+        };
+        NewAutomationInput: {
+            /** @description The automation name, up to 200 characters. */
+            name: string;
+            /** @description A note about what the automation does, up to 500 characters. */
+            description?: string | null;
+            trigger?: components["schemas"]["AutomationTrigger"] | null;
+            /** @description Each step by its id, up to 100. A step names the step after it in `next`, or `null` to end the run. */
+            steps?: {
+                [key: string]: components["schemas"]["AutomationStep"];
+            };
+            /** @description The id of the step that runs first. Required when there are steps. */
+            first_step_id?: string | null;
+            exit?: components["schemas"]["AutomationExit"] | null;
+            /** @description Whether a contact can start a new run after the last one ends. */
+            allow_reentry?: boolean;
         };
         /** @enum {string} */
         Operator: "is" | "is_not" | "contains" | "not_contains" | "starts_with" | "ends_with" | "is_set" | "is_not_set" | "equals" | "not_equals" | "greater_than" | "greater_than_or_equal" | "less_than" | "less_than_or_equal" | "between" | "within" | "not_within" | "before" | "after" | "in_next" | "more_than_ago" | "anniversary" | "in" | "not_in" | "at_least" | "never" | "happened" | "not_happened" | "opened" | "not_opened" | "clicked" | "not_clicked";
@@ -6901,6 +6937,364 @@ export interface operations {
             };
         };
     };
+    create_api_automation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Welcome series",
+                 *       "trigger": {
+                 *         "type": "event",
+                 *         "event": "user.created"
+                 *       },
+                 *       "first_step_id": "s1",
+                 *       "steps": {
+                 *         "s1": {
+                 *           "id": "s1",
+                 *           "type": "send_email",
+                 *           "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                 *           "from": "",
+                 *           "subject": "",
+                 *           "next": "s2"
+                 *         },
+                 *         "s2": {
+                 *           "id": "s2",
+                 *           "type": "wait",
+                 *           "amount": 2,
+                 *           "unit": "days",
+                 *           "next": null
+                 *         }
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["NewAutomationInput"];
+            };
+        };
+        responses: {
+            /** @description Created the automation as a draft. `problems` lists what to fix before it can turn on. */
+            201: {
+                headers: {
+                    /** @description The version of the automation. Send it back in `If-Match` on an update. */
+                    etag?: string;
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "idempotent-replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "aut_06d2mfk8r3gx6mc9qe1pb",
+                     *       "workspace_id": "ws_06d2mfk8r1aq9xv3jc6ne",
+                     *       "name": "Welcome series",
+                     *       "description": null,
+                     *       "status": "draft",
+                     *       "trigger": {
+                     *         "type": "event",
+                     *         "event": "user.created"
+                     *       },
+                     *       "steps": {
+                     *         "s1": {
+                     *           "id": "s1",
+                     *           "type": "send_email",
+                     *           "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                     *           "from": "",
+                     *           "subject": "",
+                     *           "next": "s2"
+                     *         },
+                     *         "s2": {
+                     *           "id": "s2",
+                     *           "type": "wait",
+                     *           "amount": 2,
+                     *           "unit": "days",
+                     *           "next": null
+                     *         }
+                     *       },
+                     *       "first_step_id": "s1",
+                     *       "exit": null,
+                     *       "allow_reentry": false,
+                     *       "entered_count": 0,
+                     *       "active_count": 0,
+                     *       "completed_count": 0,
+                     *       "exited_count": 0,
+                     *       "sent_count": 0,
+                     *       "creator_id": "usr_06d2mfk8r0ce7ha2pw5jx",
+                     *       "turned_on_at": null,
+                     *       "created_at": "2026-09-28T09:00:00.000Z",
+                     *       "updated_at": "2026-09-28T09:00:00.000Z",
+                     *       "trigger_label": "user.created",
+                     *       "templates": [
+                     *         {
+                     *           "id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                     *           "name": "Welcome",
+                     *           "subject": "Welcome to Acme",
+                     *           "from": "Acme <hello@acme.com>",
+                     *           "preheader": "Here is how to start."
+                     *         }
+                     *       ],
+                     *       "segments": [],
+                     *       "step_stats": {},
+                     *       "problems": [],
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AutomationDetail"];
+                };
+            };
+            /** @description A field is invalid or the steps do not connect. `errors` lists every problem in the steps, and nothing is created. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "validation_error",
+                     *       "status": 400,
+                     *       "message": "Step s9 does not exist, No path from the first step leads to this step",
+                     *       "errors": [
+                     *         {
+                     *           "message": "Step s9 does not exist",
+                     *           "location": "steps.s1.next"
+                     *         },
+                     *         {
+                     *           "message": "No path from the first step leads to this step",
+                     *           "location": "steps.s2"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A request with the same Idempotency-Key is still running. Retry after one second. */
+            409: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "concurrent_idempotent_requests",
+                     *       "status": 409,
+                     *       "message": "A request with this idempotency key is still in progress. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The body is larger than 2 MB. */
+            413: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "payload_too_large",
+                     *       "status": 413,
+                     *       "message": "The request body is too large",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Content-Type header is not application/json. */
+            415: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unsupported_media_type",
+                     *       "status": 415,
+                     *       "message": "The Content-Type must be application/json",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Idempotency-Key was already used with a different request. */
+            422: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotent_request",
+                     *       "status": 422,
+                     *       "message": "This idempotency key was already used with a different request",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_api_automation: {
         parameters: {
             query?: never;
@@ -6919,6 +7313,8 @@ export interface operations {
             /** @description Returns the automation with its steps, counts and problems. */
             200: {
                 headers: {
+                    /** @description The version of the automation. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -7000,7 +7396,8 @@ export interface operations {
                      *           "paths": []
                      *         }
                      *       },
-                     *       "problems": []
+                     *       "problems": [],
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["AutomationDetail"];
@@ -7172,6 +7569,650 @@ export interface operations {
             };
         };
     };
+    delete_api_automation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /**
+                 * @description The automation id.
+                 * @example aut_06d2mfk8r3gx6mc9qe1pb
+                 */
+                automation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted the automation and its runs. */
+            200: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "idempotent-replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "ok"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["StatusOk"];
+                };
+            };
+            /** @description A parameter is missing or invalid, or the Idempotency-Key header is not valid. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotency_key",
+                     *       "status": 400,
+                     *       "message": "Idempotency-Key must be 1 to 256 printable ASCII characters",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The automation does not exist in this workspace. */
+            404: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "not_found",
+                     *       "status": 404,
+                     *       "message": "Automation not found",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The automation is on. Turn it off first. */
+            409: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "conflict",
+                     *       "status": 409,
+                     *       "message": "Turn the automation off first",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Idempotency-Key was already used with a different request. */
+            422: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotent_request",
+                     *       "status": 422,
+                     *       "message": "This idempotency key was already used with a different request",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_api_automation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The `etag` from your last read. When someone changed the resource after it, the request fails with `412 precondition_failed` and changes nothing. */
+                "If-Match"?: string;
+                /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                /**
+                 * @description The automation id.
+                 * @example aut_06d2mfk8r3gx6mc9qe1pb
+                 */
+                automation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Welcome and tips"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AutomationInput"];
+            };
+        };
+        responses: {
+            /** @description Returns the updated automation. */
+            200: {
+                headers: {
+                    /** @description The version of the automation after this update. */
+                    etag?: string;
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "idempotent-replayed": components["headers"]["IdempotentReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "aut_06d2mfk8r3gx6mc9qe1pb",
+                     *       "workspace_id": "ws_06d2mfk8r1aq9xv3jc6ne",
+                     *       "name": "Welcome and tips",
+                     *       "description": null,
+                     *       "status": "draft",
+                     *       "trigger": {
+                     *         "type": "event",
+                     *         "event": "user.created"
+                     *       },
+                     *       "steps": {
+                     *         "s1": {
+                     *           "id": "s1",
+                     *           "type": "send_email",
+                     *           "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                     *           "from": "",
+                     *           "subject": "",
+                     *           "next": "s2"
+                     *         },
+                     *         "s2": {
+                     *           "id": "s2",
+                     *           "type": "wait",
+                     *           "amount": 2,
+                     *           "unit": "days",
+                     *           "next": null
+                     *         }
+                     *       },
+                     *       "first_step_id": "s1",
+                     *       "exit": null,
+                     *       "allow_reentry": false,
+                     *       "entered_count": 0,
+                     *       "active_count": 0,
+                     *       "completed_count": 0,
+                     *       "exited_count": 0,
+                     *       "sent_count": 0,
+                     *       "creator_id": "usr_06d2mfk8r0ce7ha2pw5jx",
+                     *       "turned_on_at": null,
+                     *       "created_at": "2026-09-28T09:00:00.000Z",
+                     *       "updated_at": "2026-09-29T14:30:00.000Z",
+                     *       "trigger_label": "user.created",
+                     *       "templates": [
+                     *         {
+                     *           "id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                     *           "name": "Welcome",
+                     *           "subject": "Welcome to Acme",
+                     *           "from": "Acme <hello@acme.com>",
+                     *           "preheader": "Here is how to start."
+                     *         }
+                     *       ],
+                     *       "segments": [],
+                     *       "step_stats": {},
+                     *       "problems": [],
+                     *       "etag": "\"a3f9d27c4e1b8a5f0c6d2e9b7f4a1c8d5e0b3f6a9c2d7e4b1f8a5c0d3e6b9f2a\""
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AutomationDetail"];
+                };
+            };
+            /** @description A field is invalid or the steps do not connect. `errors` lists every problem in the steps, and nothing changes. */
+            400: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "validation_error",
+                     *       "status": 400,
+                     *       "message": "Step s9 does not exist, No path from the first step leads to this step",
+                     *       "errors": [
+                     *         {
+                     *           "message": "Step s9 does not exist",
+                     *           "location": "steps.s1.next"
+                     *         },
+                     *         {
+                     *           "message": "No path from the first step leads to this step",
+                     *           "location": "steps.s2"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The API key is missing, revoked or expired. */
+            401: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unauthorized",
+                     *       "status": 401,
+                     *       "message": "Unauthorized",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist. */
+            403: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "forbidden",
+                     *       "status": 403,
+                     *       "message": "This key cannot be used from 203.0.113.7",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The automation does not exist in this workspace. */
+            404: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "not_found",
+                     *       "status": 404,
+                     *       "message": "Automation not found",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Contacts wait at a step that the update removes (`contacts_waiting`), or the automation is on and the update changes its trigger, steps or exit rules (`conflict`). */
+            409: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "contacts_waiting",
+                     *       "status": 409,
+                     *       "message": "14 contacts wait at a step that this update removes",
+                     *       "errors": [
+                     *         {
+                     *           "message": "14 contacts wait at this step",
+                     *           "location": "steps.s2"
+                     *         }
+                     *       ],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The automation changed after the version in `If-Match`, and nothing changed. */
+            412: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "precondition_failed",
+                     *       "status": 412,
+                     *       "message": "The automation changed after the version in If-Match.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The body is larger than 2 MB. */
+            413: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "payload_too_large",
+                     *       "status": 413,
+                     *       "message": "The request body is too large",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Content-Type header is not application/json. */
+            415: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unsupported_media_type",
+                     *       "status": 415,
+                     *       "message": "The Content-Type must be application/json",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The Idempotency-Key was already used with a different request. */
+            422: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "invalid_idempotent_request",
+                     *       "status": 422,
+                     *       "message": "This idempotency key was already used with a different request",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests for this key. Wait for the seconds in the Retry-After header. */
+            429: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "rate_limit_exceeded",
+                     *       "status": 429,
+                     *       "message": "Too many attempts. Try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Something failed on our side. Retry later. */
+            500: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "unknown_error",
+                     *       "status": 500,
+                     *       "message": "Something went wrong. Please try again later.",
+                     *       "errors": [],
+                     *       "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    "x-request-id": components["headers"]["RequestId"];
+                    "ratelimit-limit": components["headers"]["RateLimitLimit"];
+                    "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
+                    "ratelimit-reset": components["headers"]["RateLimitReset"];
+                    "ratelimit-policy": components["headers"]["RateLimitPolicy"];
+                    "retry-after": components["headers"]["RetryAfter"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     change_api_automation_status: {
         parameters: {
             query?: never;
@@ -7202,6 +8243,8 @@ export interface operations {
             /** @description Turned the automation on or off. Returns the automation. */
             200: {
                 headers: {
+                    /** @description The version of the automation. Send it back in `If-Match` on an update. */
+                    etag?: string;
                     "x-request-id": components["headers"]["RequestId"];
                     "ratelimit-limit": components["headers"]["RateLimitLimit"];
                     "ratelimit-remaining": components["headers"]["RateLimitRemaining"];
@@ -7284,7 +8327,8 @@ export interface operations {
                      *           "paths": []
                      *         }
                      *       },
-                     *       "problems": []
+                     *       "problems": [],
+                     *       "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                      *     }
                      */
                     "application/json": components["schemas"]["AutomationDetail"];
@@ -33039,7 +34083,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The `etag` of the template you read. When the draft changed after it, the request fails with `412 precondition_failed` and changes nothing. */
+                /** @description The `etag` from your last read. When someone changed the resource after it, the request fails with `412 precondition_failed` and changes nothing. */
                 "If-Match"?: string;
                 /** @description A key that makes a retry of this request return the first response. It is kept for 24 hours. */
                 "Idempotency-Key"?: string;

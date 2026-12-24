@@ -2257,6 +2257,529 @@
             ]
           }
         ]
+      },
+      "post": {
+        "operationId": "create_api_automation",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAutomationInput"
+              },
+              "example": {
+                "name": "Welcome series",
+                "trigger": {
+                  "type": "event",
+                  "event": "user.created"
+                },
+                "first_step_id": "s1",
+                "steps": {
+                  "s1": {
+                    "id": "s1",
+                    "type": "send_email",
+                    "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                    "from": "",
+                    "subject": "",
+                    "next": "s2"
+                  },
+                  "s2": {
+                    "id": "s2",
+                    "type": "wait",
+                    "amount": 2,
+                    "unit": "days",
+                    "next": null
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created the automation as a draft. `problems` lists what to fix before it can turn on.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the automation. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationDetail"
+                },
+                "example": {
+                  "id": "aut_06d2mfk8r3gx6mc9qe1pb",
+                  "workspace_id": "ws_06d2mfk8r1aq9xv3jc6ne",
+                  "name": "Welcome series",
+                  "description": null,
+                  "status": "draft",
+                  "trigger": {
+                    "type": "event",
+                    "event": "user.created"
+                  },
+                  "steps": {
+                    "s1": {
+                      "id": "s1",
+                      "type": "send_email",
+                      "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                      "from": "",
+                      "subject": "",
+                      "next": "s2"
+                    },
+                    "s2": {
+                      "id": "s2",
+                      "type": "wait",
+                      "amount": 2,
+                      "unit": "days",
+                      "next": null
+                    }
+                  },
+                  "first_step_id": "s1",
+                  "exit": null,
+                  "allow_reentry": false,
+                  "entered_count": 0,
+                  "active_count": 0,
+                  "completed_count": 0,
+                  "exited_count": 0,
+                  "sent_count": 0,
+                  "creator_id": "usr_06d2mfk8r0ce7ha2pw5jx",
+                  "turned_on_at": null,
+                  "created_at": "2026-09-28T09:00:00.000Z",
+                  "updated_at": "2026-09-28T09:00:00.000Z",
+                  "trigger_label": "user.created",
+                  "templates": [
+                    {
+                      "id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                      "name": "Welcome",
+                      "subject": "Welcome to Acme",
+                      "from": "Acme <hello@acme.com>",
+                      "preheader": "Here is how to start."
+                    }
+                  ],
+                  "segments": [],
+                  "step_stats": {},
+                  "problems": [],
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is invalid or the steps do not connect. `errors` lists every problem in the steps, and nothing is created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "status": 400,
+                  "message": "Step s9 does not exist, No path from the first step leads to this step",
+                  "errors": [
+                    {
+                      "message": "Step s9 does not exist",
+                      "location": "steps.s1.next"
+                    },
+                    {
+                      "message": "No path from the first step leads to this step",
+                      "location": "steps.s2"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unauthorized",
+                  "status": 401,
+                  "message": "Unauthorized",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "forbidden",
+                  "status": 403,
+                  "message": "This key cannot be used from 203.0.113.7",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running. Retry after one second.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "concurrent_idempotent_requests",
+                  "status": 409,
+                  "message": "A request with this idempotency key is still in progress. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 2 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "payload_too_large",
+                  "status": 413,
+                  "message": "The request body is too large",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "415": {
+            "description": "The Content-Type header is not application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unsupported_media_type",
+                  "status": 415,
+                  "message": "The Content-Type must be application/json",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "invalid_idempotent_request",
+                  "status": 422,
+                  "message": "This idempotency key was already used with a different request",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this key. Wait for the seconds in the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "status": 429,
+                  "message": "Too many attempts. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unknown_error",
+                  "status": 500,
+                  "message": "Something went wrong. Please try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_key": [
+              "full",
+              "workspace"
+            ]
+          }
+        ]
       }
     },
     "/v1/automations/{automation_id}": {
@@ -2279,6 +2802,29 @@
         "responses": {
           "200": {
             "description": "Returns the automation with its steps, counts and problems.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the automation. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2356,25 +2902,9 @@
                       "paths": []
                     }
                   },
-                  "problems": []
+                  "problems": [],
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
               }
             }
           },
@@ -2644,6 +3174,1004 @@
             ]
           }
         ]
+      },
+      "delete": {
+        "operationId": "delete_api_automation",
+        "parameters": [
+          {
+            "name": "automation_id",
+            "in": "path",
+            "description": "The automation id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "example": "aut_06d2mfk8r3gx6mc9qe1pb"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted the automation and its runs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOk"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or invalid, or the Idempotency-Key header is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "invalid_idempotency_key",
+                  "status": 400,
+                  "message": "Idempotency-Key must be 1 to 256 printable ASCII characters",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unauthorized",
+                  "status": 401,
+                  "message": "Unauthorized",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "forbidden",
+                  "status": 403,
+                  "message": "This key cannot be used from 203.0.113.7",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "404": {
+            "description": "The automation does not exist in this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "not_found",
+                  "status": 404,
+                  "message": "Automation not found",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "409": {
+            "description": "The automation is on. Turn it off first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "conflict",
+                  "status": 409,
+                  "message": "Turn the automation off first",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "invalid_idempotent_request",
+                  "status": 422,
+                  "message": "This idempotency key was already used with a different request",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this key. Wait for the seconds in the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "status": 429,
+                  "message": "Too many attempts. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unknown_error",
+                  "status": 500,
+                  "message": "Something went wrong. Please try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_key": [
+              "full",
+              "workspace"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update_api_automation",
+        "parameters": [
+          {
+            "name": "automation_id",
+            "in": "path",
+            "description": "The automation id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "example": "aut_06d2mfk8r3gx6mc9qe1pb"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The `etag` from your last read. When someone changed the resource after it, the request fails with `412 precondition_failed` and changes nothing.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A key that makes a retry of this request return the first response. It is kept for 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationInput"
+              },
+              "example": {
+                "name": "Welcome and tips"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the updated automation.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the automation after this update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationDetail"
+                },
+                "example": {
+                  "id": "aut_06d2mfk8r3gx6mc9qe1pb",
+                  "workspace_id": "ws_06d2mfk8r1aq9xv3jc6ne",
+                  "name": "Welcome and tips",
+                  "description": null,
+                  "status": "draft",
+                  "trigger": {
+                    "type": "event",
+                    "event": "user.created"
+                  },
+                  "steps": {
+                    "s1": {
+                      "id": "s1",
+                      "type": "send_email",
+                      "template_id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                      "from": "",
+                      "subject": "",
+                      "next": "s2"
+                    },
+                    "s2": {
+                      "id": "s2",
+                      "type": "wait",
+                      "amount": 2,
+                      "unit": "days",
+                      "next": null
+                    }
+                  },
+                  "first_step_id": "s1",
+                  "exit": null,
+                  "allow_reentry": false,
+                  "entered_count": 0,
+                  "active_count": 0,
+                  "completed_count": 0,
+                  "exited_count": 0,
+                  "sent_count": 0,
+                  "creator_id": "usr_06d2mfk8r0ce7ha2pw5jx",
+                  "turned_on_at": null,
+                  "created_at": "2026-09-28T09:00:00.000Z",
+                  "updated_at": "2026-09-29T14:30:00.000Z",
+                  "trigger_label": "user.created",
+                  "templates": [
+                    {
+                      "id": "tpl_06d2mfk8r6hn3cx7vb2qe",
+                      "name": "Welcome",
+                      "subject": "Welcome to Acme",
+                      "from": "Acme <hello@acme.com>",
+                      "preheader": "Here is how to start."
+                    }
+                  ],
+                  "segments": [],
+                  "step_stats": {},
+                  "problems": [],
+                  "etag": "\"a3f9d27c4e1b8a5f0c6d2e9b7f4a1c8d5e0b3f6a9c2d7e4b1f8a5c0d3e6b9f2a\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is invalid or the steps do not connect. `errors` lists every problem in the steps, and nothing changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "status": 400,
+                  "message": "Step s9 does not exist, No path from the first step leads to this step",
+                  "errors": [
+                    {
+                      "message": "Step s9 does not exist",
+                      "location": "steps.s1.next"
+                    },
+                    {
+                      "message": "No path from the first step leads to this step",
+                      "location": "steps.s2"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unauthorized",
+                  "status": 401,
+                  "message": "Unauthorized",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a Sending key or is limited to one domain, or the request comes from outside its IP allowlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "forbidden",
+                  "status": 403,
+                  "message": "This key cannot be used from 203.0.113.7",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "404": {
+            "description": "The automation does not exist in this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "not_found",
+                  "status": 404,
+                  "message": "Automation not found",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "409": {
+            "description": "Contacts wait at a step that the update removes (`contacts_waiting`), or the automation is on and the update changes its trigger, steps or exit rules (`conflict`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "contacts_waiting",
+                  "status": 409,
+                  "message": "14 contacts wait at a step that this update removes",
+                  "errors": [
+                    {
+                      "message": "14 contacts wait at this step",
+                      "location": "steps.s2"
+                    }
+                  ],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "412": {
+            "description": "The automation changed after the version in `If-Match`, and nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "precondition_failed",
+                  "status": 412,
+                  "message": "The automation changed after the version in If-Match.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 2 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "payload_too_large",
+                  "status": 413,
+                  "message": "The request body is too large",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "415": {
+            "description": "The Content-Type header is not application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unsupported_media_type",
+                  "status": 415,
+                  "message": "The Content-Type must be application/json",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "invalid_idempotent_request",
+                  "status": 422,
+                  "message": "This idempotency key was already used with a different request",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests for this key. Wait for the seconds in the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "status": 429,
+                  "message": "Too many attempts. Try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                },
+                "example": {
+                  "name": "unknown_error",
+                  "status": 500,
+                  "message": "Something went wrong. Please try again later.",
+                  "errors": [],
+                  "request_id": "5f0c6a2e-8d1b-4c7a-9e3f-2b6d4a1c8e90"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "retry-after": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api_key": [
+              "full",
+              "workspace"
+            ]
+          }
+        ]
       }
     },
     "/v1/automations/{automation_id}/status": {
@@ -2690,6 +4218,32 @@
         "responses": {
           "200": {
             "description": "Turned the automation on or off. Returns the automation.",
+            "headers": {
+              "etag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "The version of the automation. Send it back in `If-Match` on an update."
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "ratelimit-limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "ratelimit-remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "ratelimit-reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "ratelimit-policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "idempotent-replayed": {
+                "$ref": "#/components/headers/IdempotentReplayed"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2767,28 +4321,9 @@
                       "paths": []
                     }
                   },
-                  "problems": []
+                  "problems": [],
+                  "etag": "\"5e1b0c6f2a9d4e8b7c3f1a6d9e2b4c8f0a7d3e5b1c9f6a2d8e4b7c0f3a1d5e9b\""
                 }
-              }
-            },
-            "headers": {
-              "x-request-id": {
-                "$ref": "#/components/headers/RequestId"
-              },
-              "ratelimit-limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "ratelimit-remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "ratelimit-reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              },
-              "ratelimit-policy": {
-                "$ref": "#/components/headers/RateLimitPolicy"
-              },
-              "idempotent-replayed": {
-                "$ref": "#/components/headers/IdempotentReplayed"
               }
             }
           },
@@ -43301,7 +44836,7 @@
           {
             "name": "If-Match",
             "in": "header",
-            "description": "The `etag` of the template you read. When the draft changed after it, the request fails with `412 precondition_failed` and changes nothing.",
+            "description": "The `etag` from your last read. When someone changed the resource after it, the request fails with `412 precondition_failed` and changes nothing.",
             "required": false,
             "schema": {
               "type": "string"
@@ -54334,6 +55869,7 @@
               "segments",
               "step_stats",
               "problems",
+              "etag",
               "trigger_label"
             ],
             "properties": {
@@ -54374,6 +55910,10 @@
                   "$ref": "#/components/schemas/TurnOnProblem"
                 },
                 "description": "What stops the automation from turning on. Empty when it can turn on."
+              },
+              "etag": {
+                "type": "string",
+                "description": "The version of the automation, the same value as the `ETag` header. Send it in `If-Match` on an update to refuse the update when the automation changed after you read it."
               }
             }
           }
@@ -54399,6 +55939,78 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "AutomationInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The automation name, up to 200 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A note about what the automation does, up to 500 characters. Send `null` to clear it."
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTrigger",
+                "description": "What starts a run for a contact. Send `null` to clear it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Replaces every step.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AutomationStep"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "first_step_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id of the step that runs first. Required when there are steps."
+          },
+          "exit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationExit",
+                "description": "What ends a run early. Send `null` to remove it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allow_reentry": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether a contact can start a new run after the last one ends."
+          },
+          "exit_waiting_contacts": {
+            "type": "boolean",
+            "description": "Set it to `true` to remove a step where contacts wait. They leave when the automation turns on again. Without it, the update fails with `409 contacts_waiting`."
           }
         }
       },
@@ -57977,6 +59589,7 @@
           "domain_not_verified",
           "rate_limit_exceeded",
           "conflict",
+          "contacts_waiting",
           "precondition_failed",
           "limit_exceeded",
           "test_mode",
@@ -60732,6 +62345,68 @@
             ]
           }
         ]
+      },
+      "NewAutomationInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The automation name, up to 200 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A note about what the automation does, up to 500 characters."
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTrigger",
+                "description": "What starts a run for a contact."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": "object",
+            "description": "Each step by its id, up to 100. A step names the step after it in `next`, or `null` to end the run.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AutomationStep"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "first_step_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id of the step that runs first. Required when there are steps."
+          },
+          "exit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationExit",
+                "description": "What ends a run early."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allow_reentry": {
+            "type": "boolean",
+            "description": "Whether a contact can start a new run after the last one ends."
+          }
+        }
       },
       "Operator": {
         "type": "string",
